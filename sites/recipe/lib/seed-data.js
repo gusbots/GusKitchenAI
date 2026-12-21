@@ -83,3 +83,26 @@ export const SEED = {
     },
   ],
 };
+
+// Second main recipe: Brazilian-style caramel pudding (pudim).
+export const PUDDING = {
+  recipe: { title: 'Pudding', description: 'Silky caramel custard, baked in a water bath and flipped so the caramel runs over the top.' },
+  labels: ['Vegetarian', 'Gluten-free'],
+  ingredients: [
+    { amount: 1, unit: 'cup', name: 'sugar', note: 'for the caramel' },
+    { amount: 14, unit: 'oz', name: 'sweetened condensed milk', note: '1 can' },
+    { amount: 1.75, unit: 'cup', name: 'milk', note: 'about 1 can measure' },
+    { amount: 3, unit: 'piece', name: 'egg' },
+    { amount: 1, unit: 'tsp', name: 'vanilla extract' },
+    { amount: 0.25, unit: 'tsp', name: 'salt' },
+  ],
+  steps: [
+    { text: 'Heat the oven to 350°F (175°C). Put a kettle of water on to boil for the water bath.', ingredients: [] },
+    { text: 'Melt the sugar in a saucepan over medium heat, swirling until it turns amber. Pour into a ring mold or loaf pan and tilt to coat the bottom.', ingredients: ['sugar'] },
+    { text: 'Blend the condensed milk, milk, eggs, vanilla and salt until smooth, about 1 minute. Rest 5 minutes so bubbles rise.', ingredients: ['sweetened condensed milk', 'milk', 'egg', 'vanilla extract', 'salt'] },
+    { text: 'Pour the custard over the caramel. Set the mold in a larger pan and add boiling water halfway up the sides.', ingredients: [] },
+    { text: 'Bake 50-60 minutes, until set at the edges with a slight jiggle in the center.', ingredients: [] },
+    { text: 'Cool, then refrigerate at least 4 hours, ideally overnight.', ingredients: [] },
+    { text: 'Run a knife around the edge, place a plate on top, and flip. The caramel becomes the sauce.', ingredients: [] },
+  ],
+};

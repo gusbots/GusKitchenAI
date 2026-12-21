@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'fs';
 import path from 'path';
-import { SEED } from './seed-data.js';
+import { SEED, PUDDING } from './seed-data.js';
 import { CURRENT_TERMS_VERSION } from './terms.js';
 
 const dbPath = process.env.DATABASE_PATH || path.join(process.cwd(), 'data', 'recipes.db');
@@ -49,6 +49,7 @@ export function getDb() {
   const cols = db.prepare('PRAGMA table_info(nodes)').all().map((c) => c.name);
   if (!cols.includes('photo')) db.exec('ALTER TABLE nodes ADD COLUMN photo TEXT');
   seedIfEmpty(db);
+  ensurePudding(db);
   return db;
 }
 
@@ -222,4 +223,19 @@ export function updateNode(id, { name, note, reason, verdict, rating, labels, in
     id
   );
   return getNode(id);
+}
+
+
+/** Adds the Pudding main recipe once, even to an existing database. */
+export function ensurePudding(database) {
+  const exists = database.prepare('SELECT id FROM recipes WHERE title = ?').get(PUDDING.recipe.title);
+  if (exists) return false;
+  const recipeId = database.prepare('INSERT INTO recipes (title, description) VALUES (?, ?)')
+    .run(PUDDING.recipe.title, PUDDING.recipe.description).lastInsertRowid;
+  database.prepare(
+    `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps)
+     VALUES (?, NULL, 1, ?, '', 'Base recipe', NULL, NULL, ?, ?, ?)`
+  ).run(recipeId, 'Pudding (main)', JSON.stringify(PUDDING.labels),
+        JSON.stringify(PUDDING.ingredients), JSON.stringify(PUDDING.steps));
+  return true;
 }
