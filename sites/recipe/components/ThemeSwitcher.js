@@ -18,6 +18,9 @@ export const LAYOUTS = [
   { id: 'classic', name: 'Classic centered' },
   { id: 'tree', name: 'Tree focus' },
   { id: 'cookbook', name: 'Cookbook cards' },
+  { id: 'editorial', name: 'Editorial columns (NYT-style)' },
+  { id: 'checklist', name: 'Checklist cook (tick ingredients)' },
+  { id: 'facts', name: 'Facts first (BBC-style)' },
 ];
 
 export default function ThemeSwitcher() {

@@ -205,3 +205,43 @@ button, .button, a, select { touch-action: manipulation; }
 .tree-panel-name { flex: 1; }
 .tree-panel-verdict { font-size: 13px; white-space: nowrap; }
 .tree-panel-rating { color: var(--muted); white-space: nowrap; }
+
+/* Layout: Editorial columns — NYT Cooking pattern: serif title, ingredients
+   in a quiet left column, preparation right, no boxes, generous line height */
+[data-layout='editorial'] main { max-width: 1240px; font-size: 18px; line-height: 1.65; }
+[data-layout='editorial'] h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 40px; margin-bottom: 4px; }
+[data-layout='editorial'] h3 { text-transform: uppercase; letter-spacing: .08em; font-size: 15px; }
+[data-layout='editorial'] .card, [data-layout='editorial'] .node-card { border: none; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding: 14px 4px; }
+[data-layout='editorial'] .recipe-layout { grid-template-columns: 300px 1fr; gap: 48px; }
+[data-layout='editorial'] .steps li { margin: 20px 0; }
+[data-layout='editorial'] .tree ul { padding-left: 36px; border-left: 1px solid var(--border); }
+
+/* Layout: Checklist cook — Tasty Recipes / WP Recipe Maker pattern:
+   big tick boxes on ingredients, numbered step circles, wide and calm */
+[data-layout='checklist'] main { max-width: 1320px; font-size: 18px; }
+[data-layout='checklist'] .ingredients li { padding: 14px 0 14px 44px; position: relative; }
+[data-layout='checklist'] .ingredients li::before {
+  content: ''; position: absolute; left: 2px; top: 14px; width: 26px; height: 26px;
+  border: 2px solid var(--accent); border-radius: 6px; background: var(--surface);
+}
+[data-layout='checklist'] .steps { list-style: none; counter-reset: step; padding-left: 0; }
+[data-layout='checklist'] .steps li { counter-increment: step; position: relative; padding-left: 56px; margin: 22px 0; min-height: 40px; }
+[data-layout='checklist'] .steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px; width: 40px; height: 40px;
+  border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+[data-layout='checklist'] .recipe-layout { grid-template-columns: 460px 1fr; gap: 32px; }
+[data-layout='checklist'] .node-card { padding: 18px 22px; margin: 14px 0; }
+[data-layout='checklist'] .tree ul { padding-left: 48px; }
+
+/* Layout: Facts first — BBC Good Food pattern: key facts strip up top,
+   one clear column, section rules instead of boxes */
+[data-layout='facts'] main { max-width: 1080px; font-size: 18px; }
+[data-layout='facts'] .badges { background: var(--accent-soft); border-radius: var(--radius); padding: 12px 16px; }
+[data-layout='facts'] .badge { font-size: 15px; padding: 4px 14px; background: var(--surface); }
+[data-layout='facts'] .card, [data-layout='facts'] .node-card { border: none; border-bottom: 2px solid var(--border); border-radius: 0; background: transparent; }
+[data-layout='facts'] .recipe-layout { grid-template-columns: 1fr; gap: 8px; }
+[data-layout='facts'] .ingredients { columns: 2; column-gap: 48px; }
+[data-layout='facts'] .steps li { margin: 18px 0; }
+[data-layout='facts'] .tree ul { padding-left: 44px; }
