@@ -1,0 +1,63 @@
+import { notFound } from 'next/navigation';
+import { getNode, diffIngredients } from '../../../lib/db.js';
+import IngredientList from '../../../components/IngredientList.js';
+import NodeCard, { Badges, Verdict } from '../../../components/NodeCard.js';
+
+export const dynamic = 'force-dynamic';
+
+// Clean recipe page: photo/banner area, ingredients and process always in
+// the same place. No story before the recipe, no pop-ups.
+export default async function RecipePage({ params }) {
+  const { id } = await params;
+  const node = getNode(Number(id));
+  if (!node) notFound();
+  const changes = node.parent ? diffIngredients(node, node.parent) : [];
+
+  return (
+    <div>
+      <h2>{node.name}</h2>
+      <div>
+        <Verdict node={node} />
+        {node.rating ? <span> · ★ {node.rating}/5</span> : null}
+        {node.parent
+          ? <span className="muted"> · branch of <a href={`/recipe/${node.parent.id}`}>{node.parent.name}</a></span>
+          : <span className="muted"> · main recipe</span>}
+      </div>
+      <Badges labels={node.labels} />
+      {node.reason && <p className="muted">Why this version exists: {node.reason}</p>}
+      {node.note && <p>{node.note}</p>}
+      {changes.length > 0 && (
+        <div className="card">
+          <strong>What changed from the parent</strong>
+          <ul className="diff">{changes.map((c, i) => <li key={i}>{c.text}</li>)}</ul>
+        </div>
+      )}
+
+      <p>
+        <a className="button" href={`/cook/${node.id}`}>Start cooking</a>{' '}
+        <a className="button secondary" href={`/branch/${node.id}`}>Branch this recipe</a>
+      </p>
+
+      <div className="recipe-layout">
+        <section className="card" aria-label="Ingredients">
+          <h3>Ingredients</h3>
+          <p className="muted">Tap an amount to change its unit.</p>
+          <IngredientList ingredients={node.ingredients} />
+        </section>
+        <section className="card" aria-label="Process">
+          <h3>Process</h3>
+          <ol className="steps">
+            {node.steps.map((s, i) => <li key={i}>{s.text}</li>)}
+          </ol>
+        </section>
+      </div>
+
+      {node.children.length > 0 && (
+        <section>
+          <h3>Branches of this version</h3>
+          {node.children.map((child) => <NodeCard key={child.id} node={child} parent={node} />)}
+        </section>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "description": "Git-like branching for recipes: clean recipe pages, cook mode, intelligent branch search.",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "recipe-branches",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "seed": "node scripts/seed.mjs",
+    "start": "next start"
+  },
+  "version": "0.1.0",
+  "type": "module"
+}

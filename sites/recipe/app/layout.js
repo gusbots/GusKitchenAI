@@ -1,0 +1,30 @@
+import './globals.css';
+import Banner from '../components/Banner.js';
+import ThemeSwitcher from '../components/ThemeSwitcher.js';
+
+export const metadata = {
+  title: 'Recipe Branches',
+  description: 'Cook it. Branch it. Keep what worked. No stories, no pop-ups — just the recipe.',
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" data-theme="green" suppressHydrationWarning>
+      <body>
+        <Banner />
+        <main>
+          <div className="toolbar">
+            <nav>
+              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
+            </nav>
+            <ThemeSwitcher />
+          </div>
+          {children}
+          <footer className="muted" style={{ marginTop: 40, fontSize: 14 }}>
+            No ads. No stories. Just the recipe. Sponsored ingredient slots are always labeled.
+          </footer>
+        </main>
+      </body>
+    </html>
+  );
+}
