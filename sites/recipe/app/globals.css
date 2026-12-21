@@ -252,3 +252,7 @@ button, .button, a, select { touch-action: manipulation; }
 .photo-preview { display: block; max-width: 320px; max-height: 220px; object-fit: cover; border-radius: var(--radius); margin: 8px 0; }
 input[type='file'] { font: inherit; padding: 12px 0; }
 .tree-fab svg { vertical-align: -4px; }
+
+/* Touch scrolling, take two: allow native pan everywhere, stop image drag */
+html, body { touch-action: pan-x pan-y pinch-zoom; -webkit-overflow-scrolling: touch; }
+img { -webkit-user-drag: none; user-select: none; }
