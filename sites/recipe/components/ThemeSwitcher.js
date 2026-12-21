@@ -10,23 +10,50 @@ export const THEMES = [
   { id: 'tropical', name: 'Brazilian tropical' },
 ];
 
+// Layout is separate from color theme, so any color can pair with any
+// structure. Kitchen wide is the default: it fills a kitchen monitor,
+// uses bigger touch targets, and spaces/colors the branch tree.
+export const LAYOUTS = [
+  { id: 'kitchen', name: 'Kitchen wide (touch)' },
+  { id: 'classic', name: 'Classic centered' },
+  { id: 'tree', name: 'Tree focus' },
+  { id: 'cookbook', name: 'Cookbook cards' },
+];
+
 export default function ThemeSwitcher() {
   const [theme, setTheme] = useState('green');
+  const [layout, setLayout] = useState('kitchen');
   useEffect(() => {
-    const saved = localStorage.getItem('recipe-branches-theme');
-    if (saved) { setTheme(saved); document.documentElement.dataset.theme = saved; }
+    const savedTheme = localStorage.getItem('recipe-branches-theme');
+    if (savedTheme) { setTheme(savedTheme); document.documentElement.dataset.theme = savedTheme; }
+    const savedLayout = localStorage.getItem('recipe-branches-layout') || 'kitchen';
+    setLayout(savedLayout);
+    document.documentElement.dataset.layout = savedLayout;
   }, []);
-  function choose(id) {
+  function chooseTheme(id) {
     setTheme(id);
     document.documentElement.dataset.theme = id;
     localStorage.setItem('recipe-branches-theme', id);
   }
+  function chooseLayout(id) {
+    setLayout(id);
+    document.documentElement.dataset.layout = id;
+    localStorage.setItem('recipe-branches-layout', id);
+  }
   return (
-    <label className="theme-switcher">
-      Theme{' '}
-      <select value={theme} onChange={(e) => choose(e.target.value)} aria-label="Theme">
-        {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-      </select>
-    </label>
+    <span className="theme-switcher">
+      <label>
+        Theme{' '}
+        <select value={theme} onChange={(e) => chooseTheme(e.target.value)} aria-label="Theme">
+          {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+      </label>{' '}
+      <label>
+        Layout{' '}
+        <select value={layout} onChange={(e) => chooseLayout(e.target.value)} aria-label="Layout">
+          {LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+      </label>
+    </span>
   );
 }

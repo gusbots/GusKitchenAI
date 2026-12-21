@@ -126,3 +126,54 @@ details summary { cursor: pointer; font-weight: 600; }
 .checkbox-field { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; cursor: pointer; font-weight: 400; }
 .checkbox-field input[type='checkbox'] { width: 20px; height: 20px; margin-top: 2px; flex: none; }
 button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Touchscreen: dragging should scroll, not select text.
+   Inputs and textareas stay selectable so forms still work. */
+body { -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+main, .banner { user-select: none; -webkit-user-select: none; }
+input, textarea, select { user-select: text; -webkit-user-select: text; }
+button, .button, a, select { touch-action: manipulation; }
+
+/* Labeled fields: reason/note get their own visible place */
+.field-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+.reason-box, .note-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; margin: 8px 0; background: var(--bg); }
+.note-box { border-left: 4px solid var(--accent); }
+
+/* Branch depth colors: each generation gets its own edge color */
+.node-card.depth-0 { border-left: 6px solid var(--accent); }
+.node-card.depth-1 { border-left: 6px solid #e8a33d; }
+.node-card.depth-2 { border-left: 6px solid #4a90d9; }
+.node-card.depth-3 { border-left: 6px solid #b3548f; }
+.node-card.depth-4 { border-left: 6px solid #7a6fd0; }
+
+/* Layout: Kitchen wide (default) — fills a kitchen monitor, big touch targets */
+[data-layout='kitchen'] main { max-width: 1400px; padding: 24px 32px; font-size: 18px; }
+[data-layout='kitchen'] .banner-text { max-width: 1400px; padding-left: 32px; padding-right: 32px; }
+[data-layout='kitchen'] .node-card { padding: 18px 22px; margin: 16px 0; }
+[data-layout='kitchen'] .tree ul { padding-left: 52px; margin-left: 14px; border-left: 4px solid var(--accent-soft); }
+[data-layout='kitchen'] .card { padding: 22px; }
+[data-layout='kitchen'] button, [data-layout='kitchen'] .button { padding: 14px 24px; font-size: 18px; }
+[data-layout='kitchen'] select, [data-layout='kitchen'] input[type='search'] { padding: 14px 16px; font-size: 18px; }
+[data-layout='kitchen'] .recipe-layout { grid-template-columns: 420px 1fr; gap: 28px; }
+[data-layout='kitchen'] .ingredients li { padding: 12px 0; }
+[data-layout='kitchen'] .steps li { margin: 16px 0; }
+
+/* Layout: Classic centered — the original narrow column */
+[data-layout='classic'] main { max-width: 960px; }
+
+/* Layout: Tree focus — widest page, tree indents like tabs */
+[data-layout='tree'] main { max-width: 1500px; padding: 20px 28px; }
+[data-layout='tree'] .banner-text { max-width: 1500px; }
+[data-layout='tree'] .tree ul { padding-left: 72px; margin-left: 18px; border-left: 3px dashed var(--accent); }
+[data-layout='tree'] .node-card { margin: 14px 0; padding: 16px 20px; }
+[data-layout='tree'] .recipe-layout { grid-template-columns: 380px 1fr; }
+
+/* Layout: Cookbook cards — boxed sections with strong headings */
+[data-layout='cookbook'] main { max-width: 1120px; font-size: 17px; }
+[data-layout='cookbook'] .card, [data-layout='cookbook'] .node-card {
+  border-width: 2px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 20px 24px; margin: 18px 0;
+}
+[data-layout='cookbook'] h2, [data-layout='cookbook'] h3 {
+  text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px;
+}
+[data-layout='cookbook'] .tree ul { padding-left: 40px; border-left: 3px solid var(--border); }

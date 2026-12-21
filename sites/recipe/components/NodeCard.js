@@ -15,10 +15,10 @@ export function Verdict({ node }) {
   return <span className={`verdict-${node.verdict}`}>{text}</span>;
 }
 
-export default function NodeCard({ node, parent, why }) {
+export default function NodeCard({ node, parent, why, depth = 0 }) {
   const changes = parent ? diffIngredients(node, parent) : [];
   return (
-    <div className="node-card">
+    <div className={`node-card depth-${Math.min(depth, 4)}`}>
       <h4><a href={`/recipe/${node.id}`}>{node.name}</a></h4>
       <div>
         <Verdict node={node} />
@@ -26,8 +26,8 @@ export default function NodeCard({ node, parent, why }) {
         {parent ? <span className="muted"> · branch of {parent.name}</span> : <span className="muted"> · main recipe</span>}
       </div>
       <Badges labels={node.labels} />
-      {node.reason && <div className="muted">Why: {node.reason}</div>}
-      {node.note && <div>{node.note}</div>}
+      {node.reason && <div className="reason-box"><span className="field-label">Why this branch</span>{node.reason}</div>}
+      {node.note && <div className="note-box"><span className="field-label">Note</span>{node.note}</div>}
       {changes.length > 0 && (
         <ul className="diff">
           {changes.map((c, i) => <li key={i}>{c.text}</li>)}
@@ -44,15 +44,15 @@ export default function NodeCard({ node, parent, why }) {
 }
 
 /** Recursive family tree. */
-export function Tree({ nodes, parentId = null }) {
+export function Tree({ nodes, parentId = null, depth = 0 }) {
   const children = nodes.filter((n) => (n.parent_id ?? null) === parentId);
   if (!children.length) return null;
   return (
     <ul className="tree">
       {children.map((node) => (
         <li key={node.id}>
-          <NodeCard node={node} parent={nodes.find((n) => n.id === node.parent_id)} />
-          <Tree nodes={nodes} parentId={node.id} />
+          <NodeCard node={node} parent={nodes.find((n) => n.id === node.parent_id)} depth={depth} />
+          <Tree nodes={nodes} parentId={node.id} depth={depth + 1} />
         </li>
       ))}
     </ul>
