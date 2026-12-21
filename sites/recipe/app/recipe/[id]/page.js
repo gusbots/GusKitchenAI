@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getNode, diffIngredients } from '../../../lib/db.js';
+import { RecordRecent } from '../../../components/RecentRecipes.js';
 import IngredientList from '../../../components/IngredientList.js';
 import NodeCard, { Badges, Verdict } from '../../../components/NodeCard.js';
 
@@ -15,6 +16,7 @@ export default async function RecipePage({ params }) {
 
   return (
     <div>
+      <RecordRecent id={node.id} />
       <h2>{node.name}</h2>
       {node.photo && <img src={node.photo} alt={node.name} className="recipe-photo" />}
       <div>

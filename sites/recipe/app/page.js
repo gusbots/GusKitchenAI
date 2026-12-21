@@ -2,6 +2,7 @@ import { listRecipes, allNodes } from '../lib/db.js';
 import { searchNodes } from '../lib/search.js';
 import NodeCard, { Tree } from '../components/NodeCard.js';
 import AuthPanel from '../components/AuthPanel.js';
+import RecentRecipes from '../components/RecentRecipes.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,8 @@ export default async function Home({ searchParams }) {
         <a href="/?q=better+waffles">better waffles</a>
       </p>
 
+      {!results && <RecentRecipes />}
+
       {results && (
         <section>
           <h2>Results for “{q}”</h2>
@@ -50,6 +53,7 @@ export default async function Home({ searchParams }) {
         </section>
       )}
 
+      {!results && <h2>All recipes</h2>}
       {!results && recipes.map((recipe) => (
         <section key={recipe.id}>
           <h2>{recipe.title}</h2>
