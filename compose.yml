@@ -1,0 +1,31 @@
+# GusKitchenAI — starts every site with one command:
+#
+#   docker compose up --build
+#
+# Each site lives in sites/<name>/ with its own Dockerfile.
+# Add a new site by adding a service below (next free port: 3001, 3002, ...).
+#
+# Working on one site only? You do NOT need Compose.
+# Open sites/<name>/ in VS Code, reopen in its dev container, and run the
+# site's dev command there (for recipe: npm run dev).
+
+services:
+  recipe:
+    build: ./sites/recipe
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_PATH=/app/data/recipes.db
+    volumes:
+      - recipe-data:/app/data
+    restart: unless-stopped
+
+  # Example for the next site:
+  # sprouts:
+  #   build: ./sites/sprouts
+  #   ports:
+  #     - "3001:3000"
+  #   restart: unless-stopped
+
+volumes:
+  recipe-data:

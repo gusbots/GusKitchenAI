@@ -87,7 +87,10 @@ safe to run again — it only seeds an empty database.
 
 ### Option D: Docker Compose (run it like a server)
 
+Compose lives at the **GusKitchenAI repo root** and starts every site:
+
 ```bash
+cd ../..   # repo root
 docker compose up --build
 ```
 
@@ -257,8 +260,7 @@ lib/search.js         Intelligent main+branch search (rules + ingredient knowled
 lib/units.js          Unit conversion + density table + human formatting
 scripts/seed.mjs      Database seed (idempotent)
 .devcontainer/        Dev Container: Node 22, install+seed on create, port 3000
-Dockerfile            Production image
-docker-compose.yml    Run like a server / future VPS deploy
+Dockerfile            Production image (started by ../../compose.yml)
 data/recipes.db       SQLite database (created on first run, git-ignored)
 ```
 
