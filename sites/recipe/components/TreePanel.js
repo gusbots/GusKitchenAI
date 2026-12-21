@@ -52,12 +52,13 @@ export default function TreePanel() {
   return (
     <>
       <button type="button" className="tree-fab" onClick={() => setOpen(true)} aria-label="Open recipe tree">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="6" cy="5" r="2.4" fill="currentColor" stroke="none" />
-          <circle cx="18" cy="7" r="2.4" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="19" r="2.4" fill="currentColor" stroke="none" />
-          <path d="M6 7.5 C6 13, 12 12, 12 16.5" />
-          <path d="M18 9.5 C18 14, 12 13, 12 16.5" />
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21v-6M12 15c0-2-1.5-3-3.5-4M12 13c0-2 1.5-3 3.5-4" fill="none" stroke="#7a4a21" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="12" cy="6.5" r="4.2" fill="#43a047" />
+          <circle cx="7" cy="9.5" r="3" fill="#66bb6a" />
+          <circle cx="17" cy="9.5" r="3" fill="#2e7d32" />
+          <circle cx="10" cy="5" r="1" fill="#a5d6a7" />
+          <circle cx="15" cy="8" r="1" fill="#a5d6a7" />
         </svg>{' '}Tree
       </button>
       {open && (
