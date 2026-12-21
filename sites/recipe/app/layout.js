@@ -1,6 +1,7 @@
 import './globals.css';
 import Banner from '../components/Banner.js';
 import ThemeSwitcher from '../components/ThemeSwitcher.js';
+import TreePanel from '../components/TreePanel.js';
 
 export const metadata = {
   title: 'Recipe Branches',
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
             No ads. No stories. Just the recipe. Sponsored ingredient slots are always labeled.
           </footer>
         </main>
+        <TreePanel />
       </body>
     </html>
   );
