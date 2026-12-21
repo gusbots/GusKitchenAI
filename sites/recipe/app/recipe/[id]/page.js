@@ -16,6 +16,7 @@ export default async function RecipePage({ params }) {
   return (
     <div>
       <h2>{node.name}</h2>
+      {node.photo && <img src={node.photo} alt={node.name} className="recipe-photo" />}
       <div>
         <Verdict node={node} />
         {node.rating ? <span> · ★ {node.rating}/5</span> : null}
@@ -35,7 +36,8 @@ export default async function RecipePage({ params }) {
 
       <p>
         <a className="button" href={`/cook/${node.id}`}>Start cooking</a>{' '}
-        <a className="button secondary" href={`/branch/${node.id}`}>Branch this recipe</a>
+        <a className="button secondary" href={`/branch/${node.id}`}>Branch this recipe</a>{' '}
+        <a className="button secondary" href={`/edit/${node.id}`}>Edit</a>
       </p>
 
       <div className="recipe-layout">

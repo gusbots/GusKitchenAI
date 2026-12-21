@@ -52,7 +52,13 @@ export default function TreePanel() {
   return (
     <>
       <button type="button" className="tree-fab" onClick={() => setOpen(true)} aria-label="Open recipe tree">
-        🌿 Tree
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="6" cy="5" r="2.4" fill="currentColor" stroke="none" />
+          <circle cx="18" cy="7" r="2.4" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="19" r="2.4" fill="currentColor" stroke="none" />
+          <path d="M6 7.5 C6 13, 12 12, 12 16.5" />
+          <path d="M18 9.5 C18 14, 12 13, 12 16.5" />
+        </svg>{' '}Tree
       </button>
       {open && (
         <div className="tree-panel-backdrop" onClick={() => setOpen(false)}>

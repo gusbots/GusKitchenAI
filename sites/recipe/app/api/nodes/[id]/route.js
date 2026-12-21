@@ -11,3 +11,14 @@ export async function GET(_request, { params }) {
   const changes = node.parent ? diffIngredients(node, node.parent) : [];
   return NextResponse.json({ node, changes });
 }
+
+// PATCH /api/nodes/:id — edit this version in place (name, note, verdict,
+// rating, labels, ingredients, steps, photo). Branches keep their parent.
+export async function PATCH(request, { params }) {
+  const { id } = await params;
+  const body = await request.json().catch(() => ({}));
+  const { updateNode } = await import('../../../../lib/db.js');
+  const node = updateNode(Number(id), body);
+  if (!node) return NextResponse.json({ error: 'not found' }, { status: 404 });
+  return NextResponse.json({ node });
+}

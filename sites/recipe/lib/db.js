@@ -45,6 +45,9 @@ export function getDb() {
       UNIQUE(user_id, terms_version)
     );
   `);
+  // Migration: photo column added 2026-12-21 (edit + photo upload).
+  const cols = db.prepare('PRAGMA table_info(nodes)').all().map((c) => c.name);
+  if (!cols.includes('photo')) db.exec('ALTER TABLE nodes ADD COLUMN photo TEXT');
   seedIfEmpty(db);
   return db;
 }
@@ -193,4 +196,30 @@ export function recordTermsAcceptance(user, { ageConfirmed = false } = {}) {
 export function resetTermsAcceptances(userId) {
   const d = getDb();
   return d.prepare('DELETE FROM terms_acceptances WHERE user_id = ?').run(userId).changes;
+}
+
+export function uploadsDir() {
+  const dir = path.join(path.dirname(dbPath), 'uploads');
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export function updateNode(id, { name, note, reason, verdict, rating, labels, ingredients, steps, photo }) {
+  const d = getDb();
+  const current = getNode(id);
+  if (!current) return null;
+  d.prepare(
+    `UPDATE nodes SET name = ?, note = ?, reason = ?, verdict = ?, rating = ?,
+     labels = ?, ingredients = ?, steps = ?, photo = ? WHERE id = ?`
+  ).run(
+    name ?? current.name, note ?? current.note, reason ?? current.reason,
+    verdict !== undefined ? verdict : current.verdict,
+    rating !== undefined ? rating : current.rating,
+    JSON.stringify(labels ?? current.labels),
+    JSON.stringify(ingredients ?? current.ingredients),
+    JSON.stringify(steps ?? current.steps),
+    photo !== undefined ? photo : current.photo,
+    id
+  );
+  return getNode(id);
 }

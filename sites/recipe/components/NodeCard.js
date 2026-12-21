@@ -20,6 +20,7 @@ export default function NodeCard({ node, parent, why, depth = 0 }) {
   return (
     <div className={`node-card depth-${Math.min(depth, 4)}`}>
       <h4><a href={`/recipe/${node.id}`}>{node.name}</a></h4>
+      {node.photo && <img src={node.photo} alt={node.name} className="node-photo" />}
       <div>
         <Verdict node={node} />
         {node.rating ? <span> · ★ {node.rating}/5</span> : null}
@@ -37,7 +38,8 @@ export default function NodeCard({ node, parent, why, depth = 0 }) {
       <div style={{ marginTop: 8 }}>
         <a href={`/recipe/${node.id}`}>Open</a>{' · '}
         <a href={`/cook/${node.id}`}>Cook mode</a>{' · '}
-        <a href={`/branch/${node.id}`}>Branch this</a>
+        <a href={`/branch/${node.id}`}>Branch this</a>{' · '}
+        <a href={`/edit/${node.id}`}>Edit</a>
       </div>
     </div>
   );

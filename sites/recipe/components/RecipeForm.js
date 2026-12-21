@@ -25,9 +25,11 @@ function textToSteps(text, ingredients) {
   }));
 }
 
-// mode: 'recipe' (new main) or 'branch' (parent provided, labels inherited)
-export default function RecipeForm({ mode, parent }) {
-  const [labels, setLabels] = useState(parent?.labels || []);
+// mode: 'recipe' (new main), 'branch' (parent provided), or 'edit' (node provided)
+export default function RecipeForm({ mode, parent, node }) {
+  const base = node || parent;
+  const [labels, setLabels] = useState(base?.labels || []);
+  const [photoPreview, setPhotoPreview] = useState(node?.photo || null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -40,6 +42,17 @@ export default function RecipeForm({ mode, parent }) {
     setSaving(true); setError('');
     const form = new FormData(e.target);
     const ingredients = textToIngredients(form.get('ingredients'));
+    // Optional photo: upload first, then save its URL with the recipe.
+    let photo = node?.photo || undefined;
+    const photoFile = form.get('photo');
+    if (photoFile && typeof photoFile !== 'string' && photoFile.size > 0) {
+      const up = new FormData();
+      up.append('photo', photoFile);
+      const upRes = await fetch('/api/photos', { method: 'POST', body: up });
+      const upData = await upRes.json().catch(() => ({}));
+      if (!upRes.ok) { setError(upData.error || 'Photo upload failed.'); setSaving(false); return; }
+      photo = upData.url;
+    }
     const payload = {
       title: form.get('title') || undefined,
       name: form.get('name') || undefined,
@@ -48,12 +61,14 @@ export default function RecipeForm({ mode, parent }) {
       note: form.get('note') || '',
       verdict: form.get('verdict') || null,
       rating: form.get('rating') ? Number(form.get('rating')) : null,
-      labels, ingredients,
+      labels, ingredients, photo,
       steps: textToSteps(form.get('steps'), ingredients),
     };
-    const url = mode === 'branch' ? `/api/nodes/${parent.id}/branches` : '/api/recipes';
+    const url = mode === 'edit' ? `/api/nodes/${node.id}`
+      : mode === 'branch' ? `/api/nodes/${parent.id}/branches` : '/api/recipes';
     const res = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      method: mode === 'edit' ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setError(data.error || 'Something went wrong saving.'); setSaving(false); return; }
@@ -72,20 +87,20 @@ export default function RecipeForm({ mode, parent }) {
         </>
       ) : (
         <>
-          <div className="field"><label htmlFor="name">Branch name</label>
-            <input id="name" name="name" type="text" required placeholder="Almond milk waffles" /></div>
+          <div className="field"><label htmlFor="name">{mode === 'edit' ? 'Name' : 'Branch name'}</label>
+            <input id="name" name="name" type="text" required placeholder="Almond milk waffles" defaultValue={node?.name || ''} /></div>
           <div className="field"><label htmlFor="reason">Why did you change it?</label>
-            <input id="reason" name="reason" type="text" placeholder="Ran out of regular milk" /></div>
+            <input id="reason" name="reason" type="text" placeholder="Ran out of regular milk" defaultValue={node?.reason || ''} /></div>
           <div className="field"><label htmlFor="note">Result notes</label>
-            <input id="note" name="note" type="text" placeholder="Kids loved it, crispier edges." /></div>
+            <input id="note" name="note" type="text" placeholder="Kids loved it, crispier edges." defaultValue={node?.note || ''} /></div>
           <div className="field"><label htmlFor="verdict">Verdict vs parent</label>
-            <select id="verdict" name="verdict" defaultValue="better">
+            <select id="verdict" name="verdict" defaultValue={node?.verdict || 'better'}>
               <option value="better">Better</option>
               <option value="same">About the same</option>
               <option value="worse">Worse</option>
             </select></div>
           <div className="field"><label htmlFor="rating">Rating (1-5)</label>
-            <input id="rating" name="rating" type="number" min="1" max="5" step="0.5" defaultValue="5" /></div>
+            <input id="rating" name="rating" type="number" min="1" max="5" step="0.5" defaultValue={node?.rating ?? 5} /></div>
         </>
       )}
 
@@ -104,19 +119,25 @@ export default function RecipeForm({ mode, parent }) {
       <div className="field">
         <label htmlFor="ingredients">Ingredients (one per line: amount unit name)</label>
         <textarea id="ingredients" name="ingredients" rows={9} required
-          defaultValue={parent ? ingredientsToText(parent.ingredients) : '2 cup all-purpose flour\n1.75 cup milk\n2 piece egg\n0.5 cup butter, melted'} />
+          defaultValue={base ? ingredientsToText(base.ingredients) : '2 cup all-purpose flour\n1.75 cup milk\n2 piece egg\n0.5 cup butter, melted'} />
       </div>
       <div className="field">
         <label htmlFor="steps">Process (one step per line)</label>
         <textarea id="steps" name="steps" rows={7} required
-          defaultValue={parent ? stepsToText(parent.steps) : 'Whisk the dry ingredients.\nWhisk the wet ingredients.\nCombine, rest 5 minutes, cook until golden.'} />
+          defaultValue={base ? stepsToText(base.steps) : 'Whisk the dry ingredients.\nWhisk the wet ingredients.\nCombine, rest 5 minutes, cook until golden.'} />
+      </div>
+      <div className="field">
+        <label htmlFor="photo">Photo (pick from this device)</label>
+        {photoPreview && <img src={photoPreview} alt="Recipe" className="photo-preview" />}
+        <input id="photo" name="photo" type="file" accept="image/*"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhotoPreview(URL.createObjectURL(f)); }} />
       </div>
       <p className="muted">
         Own words, own photo, credit what inspired you. Ingredient lists and simple
         directions generally aren&apos;t copyrightable in the US — stories and photos are,
         so don&apos;t copy a blogger&apos;s text or picture; write the steps your way.
       </p>
-      <button type="submit" disabled={saving}>{saving ? 'Saving…' : mode === 'branch' ? 'Save branch' : 'Save recipe'}</button>
+      <button type="submit" disabled={saving}>{saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : mode === 'branch' ? 'Save branch' : 'Save recipe'}</button>
     </form>
   );
 }
