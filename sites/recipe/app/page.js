@@ -53,14 +53,7 @@ export default async function Home({ searchParams }) {
         </section>
       )}
 
-      {!results && <h2>All recipes</h2>}
-      {!results && recipes.map((recipe) => (
-        <section key={recipe.id}>
-          <h2>{recipe.title}</h2>
-          <p className="muted">{recipe.description}</p>
-          <Tree nodes={recipe.nodes} />
-        </section>
-      ))}
+      {/* Home shows search + last five opened only. Categories later. */}
 
       <AuthPanel />
     </div>
