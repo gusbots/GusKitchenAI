@@ -1,0 +1,8 @@
+{
+  "name": "Rise (sprouts, ferments, bread)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [3000],
+  "postCreateCommand": "npm install",
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"] } },
+  "remoteUser": "node"
+}

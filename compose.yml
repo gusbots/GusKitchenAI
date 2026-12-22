@@ -3,7 +3,7 @@
 #   docker compose up --build
 #
 # Each site lives in sites/<name>/ with its own Dockerfile.
-# Add a new site by adding a service below (next free port: 3001, 3002, ...).
+# Add a new site by adding a service below (next free port: 3002, 3003, ...).
 #
 # Working on one site only? You do NOT need Compose.
 # Open sites/<name>/ in VS Code, reopen in its dev container, and run the
@@ -20,12 +20,16 @@ services:
       - recipe-data:/app/data
     restart: unless-stopped
 
-  # Example for the next site:
-  # sprouts:
-  #   build: ./sites/sprouts
-  #   ports:
-  #     - "3001:3000"
-  #   restart: unless-stopped
+  rise:
+    build: ./sites/rise
+    ports:
+      - "3001:3000"
+    environment:
+      - DATABASE_PATH=/app/data/rise.db
+    volumes:
+      - rise-data:/app/data
+    restart: unless-stopped
 
 volumes:
   recipe-data:
+  rise-data:
