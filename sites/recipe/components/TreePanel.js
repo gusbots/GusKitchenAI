@@ -30,7 +30,8 @@ function Branch({ nodes, parentId, depth, currentId, onNavigate }) {
   );
 }
 
-/** Floating Tree button + right slide-in panel: colorful, tappable family tree. */
+/** Floating Tree button + right slide-in panel.
+ * Only on a recipe page, and only that recipe's tree (main + its branches). */
 export default function TreePanel() {
   const [open, setOpen] = useState(false);
   const [nodes, setNodes] = useState(null);
@@ -45,9 +46,11 @@ export default function TreePanel() {
       .catch(() => setNodes([]));
   }, [open, nodes]);
 
-  const recipes = nodes
-    ? [...new Map(nodes.map((n) => [n.recipe_id, n.recipe_title])).entries()]
-    : [];
+  // No recipe selected -> no Tree button at all.
+  if (!currentId) return null;
+
+  const current = nodes ? nodes.find((n) => n.id === currentId) : null;
+  const treeNodes = current ? nodes.filter((n) => n.recipe_id === current.recipe_id) : [];
 
   return (
     <>
@@ -69,18 +72,18 @@ export default function TreePanel() {
               <button type="button" className="secondary" onClick={() => setOpen(false)}>Close ✕</button>
             </div>
             {!nodes && <p className="muted">Loading tree…</p>}
-            {nodes && recipes.map(([recipeId, title]) => (
-              <section key={recipeId}>
-                <h3>{title}</h3>
+            {current && (
+              <section>
+                <h3>{current.recipe_title}</h3>
                 <Branch
-                  nodes={nodes.filter((n) => n.recipe_id === recipeId)}
+                  nodes={treeNodes}
                   parentId={null}
                   depth={0}
                   currentId={currentId}
                   onNavigate={() => setOpen(false)}
                 />
               </section>
-            ))}
+            )}
             <p className="muted" style={{ fontSize: 14 }}>
               Tap any version to open it. Colors show branch generations.
             </p>
