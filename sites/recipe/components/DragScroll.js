@@ -14,10 +14,10 @@ export default function DragScroll() {
     let dragged = false;
 
     function onDown(e) {
+      dragged = false; // a leftover drag must never swallow the next tap (e.g. Tree button)
       if (e.target.closest('input, textarea, select, button, a, .tree-panel')) return;
       startY = e.clientY;
       startScroll = window.scrollY;
-      dragged = false;
     }
     function onMove(e) {
       if (startY === null) return;

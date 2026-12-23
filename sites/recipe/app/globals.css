@@ -181,9 +181,11 @@ button, .button, a, select { touch-action: manipulation; }
 /* Tree panel: floating button + right slide-in colorful tree */
 .tree-fab {
   position: fixed; right: 18px; bottom: 22px; z-index: 60;
-  font-size: 19px; font-weight: 700; padding: 16px 26px; border-radius: 999px;
+  font-size: 20px; font-weight: 700; padding: 18px 30px; border-radius: 999px;
+  min-height: 64px; cursor: pointer;
   box-shadow: 0 6px 20px rgba(0,0,0,.25);
 }
+.tree-fab svg { pointer-events: none; }
 .tree-panel-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.35); }
 .tree-panel {
   position: absolute; top: 0; right: 0; height: 100%; width: min(460px, 92vw);
