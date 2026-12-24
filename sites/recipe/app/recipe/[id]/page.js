@@ -18,6 +18,9 @@ export default async function RecipePage({ params }) {
     <div>
       <RecordRecent id={node.id} />
       <h2>{node.name}</h2>
+      {node.is_main && node.recipe?.description && (
+        <p className="muted">{node.recipe.description}</p>
+      )}
       {node.photo && <img src={node.photo} alt={node.name} className="recipe-photo" />}
       <div>
         <Verdict node={node} />
