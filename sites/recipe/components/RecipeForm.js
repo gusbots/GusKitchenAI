@@ -53,10 +53,13 @@ export default function RecipeForm({ mode, parent, node }) {
       if (!upRes.ok) { setError(upData.error || 'Photo upload failed.'); setSaving(false); return; }
       photo = upData.url;
     }
+    const description = form.get('description');
     const payload = {
       title: form.get('title') || undefined,
       name: form.get('name') || undefined,
-      description: form.get('description') || '',
+      // Branch form has no description field; omit it so saving a branch
+      // never overwrites the recipe-level description.
+      description: description === null ? undefined : description,
       reason: form.get('reason') || '',
       note: form.get('note') || '',
       verdict: form.get('verdict') || null,
@@ -89,6 +92,12 @@ export default function RecipeForm({ mode, parent, node }) {
         <>
           <div className="field"><label htmlFor="name">{mode === 'edit' ? 'Name' : 'Branch name'}</label>
             <input id="name" name="name" type="text" required placeholder="Almond milk waffles" defaultValue={node?.name || ''} /></div>
+          {mode === 'edit' && (
+            <div className="field"><label htmlFor="description">Description</label>
+              <textarea id="description" name="description" rows={3}
+                placeholder="Shown under the title on the recipe page."
+                defaultValue={node?.description || ''} /></div>
+          )}
           <div className="field"><label htmlFor="reason">Why did you change it?</label>
             <input id="reason" name="reason" type="text" placeholder="Ran out of regular milk" defaultValue={node?.reason || ''} /></div>
           <div className="field"><label htmlFor="note">Result notes</label>

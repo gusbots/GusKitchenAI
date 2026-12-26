@@ -4,14 +4,16 @@ import RecipeForm from '../../../components/RecipeForm.js';
 
 export const dynamic = 'force-dynamic';
 
-// Edit this version in place — name, reason, note, verdict, rating,
-// labels, ingredients, process and photo. History/branches are untouched.
+// Edit this version in place — name, description, reason, note, verdict,
+// rating, labels, ingredients, process and photo. History/branches untouched.
 export default async function EditPage({ params }) {
   const { id } = await params;
   const node = getNode(Number(id));
   if (!node) notFound();
-  // Strip nested DB rows before handing to the client form (same as branch page).
-  const { recipe, parent: _p, children: _c, ...plain } = node;
+  // Strip nested DB rows before handing to the client form (same as branch
+  // page), but keep the recipe-level description so the form can edit it.
+  const { recipe, parent: _p, children: _c, ...rest } = node;
+  const plain = { ...rest, description: recipe?.description || '' };
   return (
     <div>
       <h2>Edit: {node.name}</h2>

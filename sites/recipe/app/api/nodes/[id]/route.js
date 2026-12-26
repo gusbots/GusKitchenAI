@@ -12,8 +12,8 @@ export async function GET(_request, { params }) {
   return NextResponse.json({ node, changes });
 }
 
-// PATCH /api/nodes/:id — edit this version in place (name, note, verdict,
-// rating, labels, ingredients, steps, photo). Branches keep their parent.
+// PATCH /api/nodes/:id — edit this version in place (name, description,
+// note, verdict, rating, labels, ingredients, steps, photo).
 export async function PATCH(request, { params }) {
   const { id } = await params;
   const body = await request.json().catch(() => ({}));

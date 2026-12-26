@@ -205,7 +205,7 @@ export function uploadsDir() {
   return dir;
 }
 
-export function updateNode(id, { name, note, reason, verdict, rating, labels, ingredients, steps, photo }) {
+export function updateNode(id, { name, description, note, reason, verdict, rating, labels, ingredients, steps, photo }) {
   const d = getDb();
   const current = getNode(id);
   if (!current) return null;
@@ -222,6 +222,12 @@ export function updateNode(id, { name, note, reason, verdict, rating, labels, in
     photo !== undefined ? photo : current.photo,
     id
   );
+  // Description lives on the recipe, shared by its versions. Only touch it
+  // when the caller actually sent one (the Edit form does; branches don't).
+  if (description !== undefined) {
+    d.prepare('UPDATE recipes SET description = ? WHERE id = ?')
+      .run(description, current.recipe_id);
+  }
   return getNode(id);
 }
 
