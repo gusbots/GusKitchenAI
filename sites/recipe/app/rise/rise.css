@@ -210,3 +210,59 @@
 @media (prefers-reduced-motion: reduce) {
   .rise-scope, .rise-scope *, .r-sheet, .r-overlay { animation: none !important; transition: none !important; }
 }
+
+/* ---- QA fix pass 2026-12-29 ---- */
+/* Full-width section background, wide content (no nested bands) */
+.rise-scope { margin: 0; padding: 22px 0 44px; width: 100%; }
+.rise-inner { max-width: 1180px; padding: 0 20px; }
+@media (min-width: 640px) { .rise-inner { padding: 0 28px; } }
+/* Global kitchen button padding was squeezing icon glyphs blank: reset */
+.rise-scope button { font-family: 'Nunito', system-ui, sans-serif; }
+.r-icon-btn { padding: 0; color: var(--r-text); border: 2px solid var(--r-border); }
+.r-icon-btn svg, .r-kind-ic svg, .r-jar-ic svg { flex: none; display: block; }
+.r-kind, .r-jar { padding: 14px; font-size: 16px; }
+/* Contrast: darker dim, urgent, pills, calm chip */
+.rise-scope { --r-dim: #3f5747; --r-urgent: #b93c08; }
+@media (prefers-color-scheme: dark) {
+  .rise-scope { --r-dim: #bdd8c0; --r-urgent: #c24e12; }
+  .r-chip.calm { color: #c9ecd2; background: color-mix(in srgb, var(--r-accent) 30%, var(--r-surface)); }
+}
+.r-chip.calm { color: #14532d; background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface)); }
+.r-pill, .r-repeat-badge { background: color-mix(in srgb, var(--r-kind) 80%, #000); }
+.r-newjar { background: #1e6b3e; }
+@media (prefers-color-scheme: dark) { .r-newjar { background: #2e7d4f; } }
+/* Compact kind cards: 4-across desktop, 2-col phone, Start affordance */
+.r-kinds { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 1024px) { .r-kinds { grid-template-columns: repeat(4, 1fr); } }
+.r-kind-ic { width: 42px; height: 42px; }
+.r-kind-name { font-size: 17px; margin-top: 8px; }
+.r-kind-tag { font-size: 13.5px; margin-bottom: 8px; }
+.r-kind-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.r-kind-start { font-family: 'Baloo 2', sans-serif; font-weight: 800; color: var(--r-kind); }
+@media (max-width: 520px) {
+  .r-kinds { grid-template-columns: 1fr 1fr; }
+  .r-kind { padding: 12px; }
+  .r-kind-tag { display: none; }
+  .r-kind-name { font-size: 15.5px; }
+}
+/* Hero capped so choices are visible sooner */
+.r-hero { max-height: 300px; object-fit: cover; }
+@media (max-width: 640px) { .r-hero { max-height: 190px; } }
+/* How tiles: numbered, clearly non-interactive */
+.r-how-tile { border: 2px dashed var(--r-border); box-shadow: none; background: transparent; position: relative; }
+.r-how-num { position: absolute; top: 8px; left: 12px; font-family: 'Baloo 2', sans-serif;
+  font-weight: 800; color: var(--r-dim); font-size: 15px; }
+@media (max-width: 520px) { .r-how { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .r-how-tile span { display: none; } .r-how-tile { padding: 12px 6px; } }
+/* Sheet above banner, banner dimmed, fits phone */
+.r-overlay { z-index: 200; background: rgba(8, 24, 14, .64); }
+.r-sheet { background: var(--r-surface); max-height: calc(100dvh - 14px); }
+.r-sheet-sub { color: var(--r-dim); margin: -6px 0 14px; }
+.r-sheet .r-kinds { grid-template-columns: 1fr 1fr; }
+.r-sheet-start { width: 100%; justify-content: center; margin-top: 16px; }
+.r-sheet-start:disabled { background: var(--r-surface-2); color: var(--r-dim); }
+/* Wider Now card usage on desktop */
+@media (min-width: 1024px) {
+  .r-now-grid { grid-template-columns: 230px 1fr; }
+  .r-title { font-size: 40px; }
+}

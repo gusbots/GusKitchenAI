@@ -27,7 +27,7 @@ export default function IngredientList({ ingredients }) {
                 title={convertible ? 'Tap to change unit' : undefined}
                 onClick={() => convertible && setOpen(open === idx ? null : idx)}
               >
-                {d.text} {UNIT_LABELS[d.unit] || d.unit}
+                {d.text}{' '}{UNIT_LABELS[d.unit] || d.unit}
               </button>{' '}
               {ing.sponsored ? (
                 <span>

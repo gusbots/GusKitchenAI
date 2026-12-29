@@ -17,11 +17,12 @@ export default async function RecipePage({ params }) {
   return (
     <div>
       <RecordRecent id={node.id} />
+      <div className="recipe-head">
+        <div className="recipe-head-text">
       <h2>{node.name}</h2>
       {node.is_main && node.recipe?.description && (
         <p className="muted">{node.recipe.description}</p>
       )}
-      {node.photo && <img src={node.photo} alt={node.name} className="recipe-photo" />}
       <div>
         <Verdict node={node} />
         {node.rating ? <span> · ★ {node.rating}/5</span> : null}
@@ -35,6 +36,9 @@ export default async function RecipePage({ params }) {
       <Badges labels={node.labels} />
       {node.reason && <p className="muted">Why this version exists: {node.reason}</p>}
       {node.note && <p>{node.note}</p>}
+        </div>
+        {node.photo && <img src={node.photo} alt={node.name} className="recipe-photo" />}
+      </div>
       {changes.length > 0 && (
         <div className="card">
           <strong>What changed from the parent</strong>
@@ -65,7 +69,9 @@ export default async function RecipePage({ params }) {
       {node.children.length > 0 && (
         <section>
           <h3>Branches of this version</h3>
-          {node.children.map((child) => <NodeCard key={child.id} node={child} parent={node} />)}
+          <div className="branch-grid">
+            {node.children.map((child) => <NodeCard key={child.id} node={child} parent={node} />)}
+          </div>
         </section>
       )}
     </div>

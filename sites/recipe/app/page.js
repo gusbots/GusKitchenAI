@@ -33,6 +33,10 @@ export default async function Home({ searchParams }) {
 
   return (
     <div>
+      <div className="home-head">
+        <h1>Recipes</h1>
+        <a className="button home-add" href="/new">+ Add recipe</a>
+      </div>
       <form className="search-form" action="/" method="get" role="search">
         <input
           type="search" name="q" defaultValue={q}
@@ -91,7 +95,8 @@ export default async function Home({ searchParams }) {
 
       {!results && !category && (
         <section aria-label="Categories" className="categories">
-          <h2>Categories</h2>
+          <h2>Browse by category</h2>
+          <div className="categories-grid">
           {categoryNames.length === 0 && uncategorized.length === 0 && (
             <p className="muted">No recipes yet — add the first one.</p>
           )}
@@ -118,7 +123,7 @@ export default async function Home({ searchParams }) {
             );
           })}
           {uncategorized.length > 0 && (
-            <div className="category-block">
+            <div className="category-block uncategorized">
               <h3>No category yet <span className="muted">({uncategorized.length})</span></h3>
               <p className="muted">Open a recipe and Edit it to set its category.</p>
               <div className="recent-grid">
@@ -134,6 +139,7 @@ export default async function Home({ searchParams }) {
               </div>
             </div>
           )}
+          </div>
         </section>
       )}
 

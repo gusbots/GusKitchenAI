@@ -48,18 +48,10 @@ function BookLogo() {
 function BannerArt() {
   return (
     <svg className="banner-art" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <path className="banner-trail" d="M-10 105 C 200 45, 380 130, 580 70 S 950 35, 1210 85" fill="none" strokeWidth="3.5" strokeDasharray="9 9" strokeLinecap="round" />
-      <path className="banner-trail" d="M330 96 C 420 60, 500 45, 610 52" fill="none" strokeWidth="2.5" strokeDasharray="6 8" strokeLinecap="round" opacity=".7" />
-      <circle className="banner-node" cx="170" cy="72" r="10" />
-      <circle className="banner-node" cx="450" cy="98" r="8" />
-      <circle className="banner-node" cx="730" cy="56" r="11" />
-      <circle className="banner-node" cx="980" cy="66" r="8" />
-      <circle className="banner-node-ring" cx="610" cy="52" r="7" />
-      <circle className="banner-motif" cx="1020" cy="36" r="26" />
-      <ellipse className="banner-motif alt" cx="120" cy="38" rx="42" ry="20" />
-      <rect className="banner-motif" x="545" y="16" width="58" height="38" rx="10" />
-      <ellipse className="banner-motif alt" cx="855" cy="112" rx="36" ry="15" />
-      <circle className="banner-motif" cx="285" cy="118" r="16" />
+      <path className="banner-trail" d="M-10 132 C 240 118, 480 140, 720 126 S 1020 116, 1210 130" fill="none" strokeWidth="3" strokeDasharray="8 9" strokeLinecap="round" />
+      <circle className="banner-node" cx="240" cy="126" r="5" />
+      <circle className="banner-node" cx="720" cy="126" r="5" />
+      <circle className="banner-node-ring" cx="980" cy="121" r="4.5" />
     </svg>
   );
 }
@@ -217,7 +209,7 @@ const ICONS = {
 };
 
 const NAV = [
-  { id: 'recipe', label: 'Recipe', href: '/', match: (p) => !p.startsWith('/rise') && !p.startsWith('/drinks') && !p.startsWith('/bread') && !p.startsWith('/settings') },
+  { id: 'recipe', label: 'Recipes', href: '/', match: (p) => !p.startsWith('/rise') && !p.startsWith('/drinks') && !p.startsWith('/bread') && !p.startsWith('/settings') },
   { id: 'rise', label: 'Rise', href: '/rise', match: (p) => p.startsWith('/rise') },
   { id: 'drinks', label: 'Drinks', href: '/drinks', match: (p) => p.startsWith('/drinks') },
   { id: 'bread', label: 'Bread', href: '/bread', match: (p) => p.startsWith('/bread') },

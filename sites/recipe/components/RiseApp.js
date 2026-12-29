@@ -6,10 +6,10 @@ import { PRESETS } from '../lib/rise/presets.js';
 import { RISE_HERO } from './rise-hero.js';
 
 const KINDS = {
-  broccoli: { accent: '#2e7d4f', icon: 'leafy', tagline: 'Mild, green, the everyday jar', duration: '5–6 days' },
+  broccoli: { accent: '#2e7d4f', icon: 'broccoli', tagline: 'Mild, green, the everyday jar', duration: '5–6 days' },
   radish: { accent: '#d94f5c', icon: 'sprout', tagline: 'Fast, pink-stemmed, with a kick', duration: '4–5 days' },
-  kraut: { accent: '#e08a1e', icon: 'leaf', tagline: 'Cabbage, salt, patience', duration: '2–3 weeks' },
-  starter: { accent: '#b5762a', icon: 'croissant', tagline: 'Feed, rise, bake, repeat', duration: 'A weekly rhythm' },
+  kraut: { accent: '#b96a00', icon: 'cabbage', tagline: 'Cabbage, salt, patience', duration: '2–3 weeks' },
+  starter: { accent: '#9a5f14', icon: 'starterJar', tagline: 'Feed, rise, bake, repeat', duration: 'A weekly rhythm' },
 };
 
 const PATHS = {
@@ -39,6 +39,9 @@ const PATHS = {
   basket: 'M5 9l4-5M19 9l-4-5M3 9h18l-2 11H5zM9 13v4M15 13v4',
   eye: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   bubbles: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  broccoli: 'M12 21v-6M12 15c-4 0-7-2.5-7-6a5 5 0 0 1 4-4.9A5.5 5.5 0 0 1 12 2a5.5 5.5 0 0 1 3 2.1A5 5 0 0 1 19 9c0 3.5-3 6-7 6zM9 21h6M12 15l-3-3M12 15l3-3',
+  cabbage: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 21c-3-2-4.5-5-4.5-8S9 7 12 5c3 2 4.5 5 4.5 8S15 19 12 21zM4.5 10c2.5 1.5 12.5 1.5 15 0M4.5 16c2.5-1.5 12.5-1.5 15 0',
+  starterJar: 'M7 4h10M8 4v3l-1 2v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-1-2V4M7 15c2-1.5 3 1 5 0s3 1.5 5 0M10 18.5v.01M14 17.5v.01',
 };
 
 function Icon({ name, size = 22 }) {
@@ -147,6 +150,7 @@ export default function RiseApp() {
   const [batches, setBatches] = useState(null);
   const [selected, setSelected] = useState(null);
   const [sheet, setSheet] = useState(null); // 'new' | 'help'
+  const [sheetKind, setSheetKind] = useState(null); // preselected kind in New jar sheet
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState('');
   const [note, setNote] = useState('');
@@ -207,14 +211,23 @@ export default function RiseApp() {
   }
   const kindVar = (key) => ({ '--r-kind': KINDS[key].accent });
 
-  const kindCards = (onPick) => (
+  // Kind cards NEVER create a jar directly (QA: one-click creation on a
+  // kitchen touchscreen). They open the New jar sheet preselected; the
+  // explicit "Start jar" button there is the commit.
+  const kindCards = (selectedKey) => (
     <div className="r-kinds">
       {Object.entries(PRESETS).map(([key, p]) => (
-        <button key={key} className="r-kind" style={kindVar(key)} onClick={() => onPick(key)}>
+        <button key={key} style={kindVar(key)}
+          className={`r-kind ${key === selectedKey ? 'selected' : ''}`}
+          aria-pressed={key === selectedKey}
+          onClick={() => { setSheetKind(key); setSheet('new'); }}>
           <span className="r-kind-ic"><Icon name={KINDS[key].icon} size={26} /></span>
           <div className="r-kind-name">{p.name}</div>
           <p className="r-kind-tag">{KINDS[key].tagline}</p>
-          <span className="r-pill">{KINDS[key].duration}</span>
+          <span className="r-kind-foot">
+            <span className="r-pill">{KINDS[key].duration}</span>
+            <span className="r-kind-start">Start →</span>
+          </span>
         </button>
       ))}
     </div>
@@ -233,7 +246,7 @@ export default function RiseApp() {
                 : <span className="r-chip calm"><Icon name="check" size={16} /> All calm on the counter</span>
             )}
           </div>
-          <button className="r-newjar" onClick={() => setSheet('new')}>
+          <button className="r-newjar" onClick={() => { setSheetKind(null); setSheet('new'); }}>
             <Icon name="plus" size={20} /> New jar
           </button>
         </div>
@@ -243,14 +256,15 @@ export default function RiseApp() {
             <img className="r-hero" src={RISE_HERO} alt="Jars of sprouts and ferments on a kitchen counter" />
             <h2 className="r-empty-h">No jars on the counter yet</h2>
             <p className="r-empty-sub">Pick one to start — radish is the fastest win.</p>
-            {kindCards(start)}
+            {kindCards(null)}
             <div className="r-how">
               {[
                 ['package', 'Start a jar', 'Seeds, cabbage or starter in a clean jar'],
                 ['sprout', 'Follow the path', 'Each step shows what happens next'],
                 ['check', 'Tap when done', 'One tap logs it and sets the next timer'],
-              ].map(([ic, t, s]) => (
+              ].map(([ic, t, s], i) => (
                 <div key={t} className="r-how-tile">
+                  <div className="r-how-num">{i + 1}</div>
                   <div className="r-how-ic"><Icon name={ic} size={24} /></div>
                   <b>{t}</b><span>{s}</span>
                 </div>
@@ -435,7 +449,14 @@ export default function RiseApp() {
               <h2>Start a new jar</h2>
               <button className="r-icon-btn" onClick={() => setSheet(null)} aria-label="Close"><Icon name="x" /></button>
             </div>
-            {kindCards(start)}
+            <p className="r-sheet-sub">Pick a jar, then tap Start. Nothing is created until you do.</p>
+            {kindCards(sheetKind)}
+            <button className="r-btn-primary r-sheet-start" disabled={!sheetKind}
+              style={sheetKind ? kindVar(sheetKind) : undefined}
+              onClick={() => sheetKind && start(sheetKind)}>
+              <Icon name="check" size={22} />
+              {sheetKind ? `Start ${PRESETS[sheetKind].name} jar` : 'Pick a jar above'}
+            </button>
           </div>
         </div>
       )}

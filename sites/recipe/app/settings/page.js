@@ -16,6 +16,14 @@ export default function SettingsPage() {
         </p>
         <ThemeSwitcher />
       </section>
+      <section className="card" aria-label="Account and API">
+        <h3>Account &amp; API</h3>
+        <p className="muted">Sign in, and the recipes API for other front ends.</p>
+        <p>
+          <a className="button secondary" href="/#sign-in">Sign in</a>{' '}
+          <a className="button secondary" href="/api/recipes">API</a>
+        </p>
+      </section>
       <section className="card" aria-label="Photos">
         <h3>Photos</h3>
         <p className="muted">

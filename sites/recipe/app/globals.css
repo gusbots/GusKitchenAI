@@ -356,3 +356,57 @@ img { -webkit-user-drag: none; user-select: none; }
 .section-soon h1 { font-size: 40px; margin: 8px 0; }
 .section-soon-blurb { font-size: 19px; opacity: .85; }
 .section-soon li { margin: 8px 0; font-size: 17px; }
+
+/* ---- QA fix pass 2026-12-29 ---- */
+/* Banner art stays at the bottom edge, faint; tagline readable. */
+.banner-trail { opacity: .3; }
+.banner-node { opacity: .45; }
+.banner-text span { font-weight: 600; }
+.banner-icon.current { background: rgba(255,255,255,.55); outline: 3px solid var(--gold); }
+.banner-icon:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Home heading + Add recipe (nav is banner icons only) */
+.home-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.home-head h1 { margin: 6px 0 12px; font-size: clamp(30px, 4vw, 42px); }
+.home-add { font-weight: 700; }
+/* Search never clips: input may shrink, button stays whole */
+.search-form { min-width: 0; max-width: 100%; }
+.search-form input { min-width: 0; }
+.search-form button { flex: none; white-space: nowrap; }
+html, body { overflow-x: hidden; }
+/* Categories balanced grid; uncategorized de-emphasized */
+.categories-grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.category-block { flex: 1 1 360px; min-width: min(360px, 100%); margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+.category-block .recent-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.category-block.uncategorized { opacity: .82; border-style: dashed; }
+.category-block.uncategorized h3 { font-size: 1em; color: var(--muted); }
+/* Recipe page glanceable: head text left, capped photo right */
+.recipe-head { display: grid; grid-template-columns: 1fr; gap: 6px 24px; align-items: start; }
+.recipe-head h2 { margin: 4px 0 6px; font-size: clamp(30px, 4vw, 44px); line-height: 1.12; }
+.recipe-photo { max-height: 240px; margin: 0; }
+@media (min-width: 900px) {
+  .recipe-head { grid-template-columns: 1fr minmax(300px, 440px); }
+  .recipe-photo { height: 240px; }
+}
+.branch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.branch-grid .node-card { margin: 0; }
+.branch-grid .node-photo { height: 140px; max-height: 140px; }
+/* Amount pills: compact, explicit spacing */
+.amount { padding: 2px 10px; margin-right: 6px; white-space: nowrap; }
+[data-layout='kitchen'] .amount { padding: 3px 12px; font-size: .92em; }
+.ingredients li { font-size: 1.02em; }
+/* Footer aligns with content grid */
+footer { max-width: 1400px; }
+/* Rise full-bleed: one background edge-to-edge, wide content, aligned footer */
+main:has(.rise-scope) { max-width: none; padding: 0; }
+main:has(.rise-scope) footer { max-width: 1180px; margin: 0 auto; padding: 22px 24px 34px; }
+/* Secondary text readable at kitchen distance */
+.muted { color: color-mix(in srgb, var(--muted) 72%, var(--text)); }
+footer.muted { font-size: 15px; }
+/* Phone: kitchen layout padding must not squeeze content/search */
+@media (max-width: 640px) {
+  [data-layout] main, main { padding: 14px 14px 24px; font-size: 17px; }
+  main:has(.rise-scope) { padding: 0; }
+  [data-layout='kitchen'] button, [data-layout='kitchen'] .button { padding: 12px 16px; font-size: 17px; }
+  .search-form { gap: 6px; }
+  .recipe-layout, [data-layout] .recipe-layout { grid-template-columns: 1fr; }
+}
