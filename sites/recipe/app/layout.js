@@ -17,7 +17,7 @@ export default function RootLayout({ children }) {
         <main>
           <div className="toolbar">
             <nav>
-              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/settings">Settings</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
+              <a href="/">Recipes</a>{' · '}<a href="/rise">Rise</a>{' · '}<a href="/drinks">Drinks</a>{' · '}<a href="/bread">Bread</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/settings">Settings</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
             </nav>
             <ThemeSwitcher showPickers={false} />
           </div>

@@ -3,9 +3,11 @@
 // logo + title on the left and the five kitchen icon nav circles on the
 // right. Icons are detailed inline SVG matching the approved 2026-12-25
 // sheet: soft pastel circles, glossy shaded subjects (no emoji — the Pi
-// monitor lacks emoji fonts). Recipe and Settings link to real pages;
-// Rise/Drinks/Bread are separate sites/sections that don't exist yet, so
-// they render as labeled, visibly-inactive placeholders rather than dead links.
+// monitor lacks emoji fonts). Since 2026-12-29 this is ONE site with four
+// sections (Recipes / Rise / Drinks / Bread, each its own database), so
+// every icon links to its section and the current one is highlighted.
+'use client';
+import { usePathname } from 'next/navigation';
 
 function BookLogo() {
   return (
@@ -215,14 +217,15 @@ const ICONS = {
 };
 
 const NAV = [
-  { id: 'recipe', label: 'Recipe', href: '/', current: true },
-  { id: 'rise', label: 'Rise', note: 'Rise — separate site, coming later' },
-  { id: 'drinks', label: 'Drinks', note: 'Drinks — not built yet' },
-  { id: 'bread', label: 'Bread', note: 'Bread — not built yet' },
-  { id: 'settings', label: 'Settings', href: '/settings' },
+  { id: 'recipe', label: 'Recipe', href: '/', match: (p) => !p.startsWith('/rise') && !p.startsWith('/drinks') && !p.startsWith('/bread') && !p.startsWith('/settings') },
+  { id: 'rise', label: 'Rise', href: '/rise', match: (p) => p.startsWith('/rise') },
+  { id: 'drinks', label: 'Drinks', href: '/drinks', match: (p) => p.startsWith('/drinks') },
+  { id: 'bread', label: 'Bread', href: '/bread', match: (p) => p.startsWith('/bread') },
+  { id: 'settings', label: 'Settings', href: '/settings', match: (p) => p.startsWith('/settings') || p.startsWith('/admin') },
 ];
 
 export default function Banner() {
+  const pathname = usePathname() || '/';
   return (
     <header className="banner" aria-label="Recipe Branches">
       <BannerArt />
@@ -235,18 +238,16 @@ export default function Banner() {
           </span>
         </a>
         <nav className="banner-nav" aria-label="Kitchen sites">
-          {NAV.map((item) => item.href ? (
-            <a key={item.id} className={item.current ? 'banner-icon current' : 'banner-icon'}
-              href={item.href} aria-current={item.current ? 'page' : undefined} title={item.label}>
-              {ICONS[item.id]}
-              <span>{item.label}</span>
-            </a>
-          ) : (
-            <span key={item.id} className="banner-icon inactive" title={item.note} aria-disabled="true">
-              {ICONS[item.id]}
-              <span>{item.label}</span>
-            </span>
-          ))}
+          {NAV.map((item) => {
+            const current = item.match(pathname);
+            return (
+              <a key={item.id} className={current ? 'banner-icon current' : 'banner-icon'}
+                href={item.href} aria-current={current ? 'page' : undefined} title={item.label}>
+                {ICONS[item.id]}
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
         </nav>
       </div>
     </header>

@@ -36,3 +36,9 @@ npm run dev
 
 Or open the repo root in VS Code and reopen in the root dev container to
 work across all sites; from there `docker compose up --build` also works.
+
+> **2026-12-29:** Rise merged into the recipe site as the `/rise` section
+> (one site: Recipes / Rise / Drinks / Bread, each its own database file in
+> the `recipe-data` volume). The standalone `rise` service below is legacy:
+> after verifying `/rise` on the Pi, stop it with `docker compose stop rise`.
+> Never `docker compose down -v` (deletes volumes).

@@ -324,3 +324,30 @@ Pi. Safe order if you ever want it: back up (above), `docker compose
 down`, extract the backup into `sites/recipe/data/`, change the volume
 line in `compose.yml` to the bind mount, `docker compose up --build`,
 and verify recipes + photos before deleting the old volume.
+
+---
+
+## One site, four sections, four databases (2026-12-29)
+
+Recipes, **Rise** (`/rise`), **Drinks** (`/drinks`) and **Bread** (`/bread`)
+are sections of this one site (banner icons switch sections), each with its
+**own separate SQLite file** in the same data directory / `recipe-data`
+volume — no cross-database joins:
+
+| Section | Route | Database |
+|---|---|---|
+| Recipes | `/` | `data/recipes.db` (`DATABASE_PATH`) |
+| Rise | `/rise`, API `/api/rise/batches` | `data/rise.db` |
+| Drinks | `/drinks` (coming soon) | `data/drinks.db` |
+| Bread | `/bread` (coming soon) | `data/bread.db` |
+
+Rise was ported from the old standalone `sites/rise` site (sprouts, ferments,
+bread starter: icon-step journey, Next button with due timers, Now card,
+"Is this normal?", jar diary, rename/delete, starter loops). It started
+with a fresh `rise.db` — there was no old Rise data to migrate.
+`scripts/backup.sh` now archives all four databases plus uploads together.
+
+**Old Rise site:** `sites/rise` code and its container/volume are untouched.
+Once the merged Rise section is verified on the Pi, the old service can be
+stopped with `docker compose stop rise` (port 3001 then serves nothing).
+Do not use `docker compose down -v` — that would delete volumes.

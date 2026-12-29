@@ -1,6 +1,7 @@
 #!/bin/sh
-# Back up the recipe database AND uploaded photos together — one without
-# the other leaves broken photo links. Creates a dated .tar.gz.
+# Back up ALL section databases (recipes.db, rise.db, drinks.db, bread.db)
+# AND uploaded photos together — one without the other leaves broken photo
+# links. Creates a dated .tar.gz.
 #
 # On the Pi (data lives in the Docker volume, so run it inside the
 # container, then copy the archive out):
@@ -37,11 +38,16 @@ fi
 # to the data dir so restore is a plain extract into a fresh data dir.
 # backups/ itself is excluded.
 cd "$DATA_DIR"
+# Every section database that exists, plus wal/shm leftovers.
+DB_FILES=""
+for f in recipes.db rise.db drinks.db bread.db; do
+  for suffix in "" "-wal" "-shm"; do
+    [ -f "./$f$suffix" ] && DB_FILES="$DB_FILES ./$f$suffix"
+  done
+done
 tar -czf "$ARCHIVE" \
   --exclude='./backups' \
-  $( [ -f "$(basename "$DB_PATH")" ] && echo "./$(basename "$DB_PATH")" ) \
-  $( [ -f "$(basename "$DB_PATH")-wal" ] && echo "./$(basename "$DB_PATH")-wal" ) \
-  $( [ -f "$(basename "$DB_PATH")-shm" ] && echo "./$(basename "$DB_PATH")-shm" ) \
+  $DB_FILES \
   ./uploads
 
 echo "Backup written: $ARCHIVE"
