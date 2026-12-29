@@ -1,4 +1,4 @@
-import { listBatches, createBatch, actBatch, renameBatch, deleteBatch } from '../../../../lib/rise/db.js';
+import { listBatches, createBatch, actBatch, renameBatch, deleteBatch, undoBatch, noteBatch } from '../../../../lib/rise/db.js';
 export const dynamic = 'force-dynamic';
 export async function GET() { return Response.json({ batches: listBatches() }); }
 export async function POST(req) {
@@ -9,8 +9,9 @@ export async function POST(req) {
 }
 export async function PATCH(req) {
   const body = await req.json();
-  const batch = body.name !== undefined
-    ? renameBatch(Number(body.id), body.name)
+  const batch = body.name !== undefined ? renameBatch(Number(body.id), body.name)
+    : body.undo ? undoBatch(Number(body.id))
+    : body.note !== undefined ? noteBatch(Number(body.id), body.note)
     : actBatch(Number(body.id));
   if (!batch) return Response.json({ error: 'not found' }, { status: 404 });
   return Response.json({ batch });

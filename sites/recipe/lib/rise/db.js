@@ -99,3 +99,32 @@ export function deleteBatch(id) {
   d.prepare('DELETE FROM batches WHERE id = ?').run(id);
   return true;
 }
+
+export function undoBatch(id) {
+  const d = getRiseDb();
+  const row = { ...d.prepare('SELECT * FROM batches WHERE id = ?').get(id) };
+  if (!row.id) return null;
+  const preset = PRESETS[row.preset];
+  let { step: s, repeats_done, cycle, finished } = row;
+  if (finished) { finished = 0; }
+  else if (repeats_done > 0) { repeats_done -= 1; }
+  else if (s > 0) { s -= 1; repeats_done = preset.steps[s].repeat ? preset.steps[s].repeat - 1 : 0; }
+  else if (preset.loops && cycle > 1) { cycle -= 1; s = preset.steps.length - 1; repeats_done = 0; }
+  else return decorate(row);
+  const cur = preset.steps[s];
+  const due = !cur.hours ? null : new Date(Date.now() + cur.hours * 3600e3).toISOString();
+  d.prepare('UPDATE batches SET step=?, repeats_done=?, cycle=?, finished=?, due_at=? WHERE id=?')
+    .run(s, repeats_done, cycle, finished, due, id);
+  d.prepare('INSERT INTO events (batch_id, text) VALUES (?, ?)').run(id, 'Undid last step');
+  return decorate({ ...d.prepare('SELECT * FROM batches WHERE id = ?').get(id) });
+}
+
+export function noteBatch(id, note) {
+  const clean = String(note || '').trim().slice(0, 200);
+  if (!clean) return null;
+  const d = getRiseDb();
+  const row = d.prepare('SELECT * FROM batches WHERE id = ?').get(id);
+  if (!row) return null;
+  d.prepare('INSERT INTO events (batch_id, text) VALUES (?, ?)').run(id, `Note: ${clean}`);
+  return decorate({ ...row });
+}
