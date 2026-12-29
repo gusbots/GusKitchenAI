@@ -1,5 +1,5 @@
 #!/bin/sh
-# Back up ALL section databases (recipes.db, rise.db, drinks.db, bread.db)
+# Back up ALL section databases (recipes.db, rise.db, drinks.db, bread.db, shopping.db)
 # AND uploaded photos together — one without the other leaves broken photo
 # links. Creates a dated .tar.gz.
 #
@@ -40,7 +40,7 @@ fi
 cd "$DATA_DIR"
 # Every section database that exists, plus wal/shm leftovers.
 DB_FILES=""
-for f in recipes.db rise.db drinks.db bread.db; do
+for f in recipes.db rise.db drinks.db bread.db shopping.db; do
   for suffix in "" "-wal" "-shm"; do
     [ -f "./$f$suffix" ] && DB_FILES="$DB_FILES ./$f$suffix"
   done

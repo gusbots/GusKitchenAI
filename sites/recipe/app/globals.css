@@ -410,3 +410,69 @@ footer.muted { font-size: 15px; }
   .search-form { gap: 6px; }
   .recipe-layout, [data-layout] .recipe-layout { grid-template-columns: 1fr; }
 }
+
+/* ---- Shopping list section (2026-12-29) ---- */
+/* Six banner icons: phone gets brand row + full-width nav row. */
+@media (max-width: 640px) {
+  .banner-nav { width: 100%; justify-content: space-between; gap: 2px; }
+  .banner-icon { min-width: 40px; padding: 3px 1px; font-size: 10.5px; }
+  .banner-icon svg { width: 38px; height: 38px; }
+}
+.ingredient-name {
+  background: none; border: none; color: inherit; font: inherit;
+  padding: 2px 2px; cursor: pointer; text-align: left;
+  text-decoration: underline dotted var(--gold); text-underline-offset: 3px;
+}
+.on-list-badge {
+  display: inline-flex; align-items: center; gap: 3px; vertical-align: middle;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid var(--gold); border-radius: 999px;
+  padding: 0 8px 0 6px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.shopping h1 { margin: 6px 0 12px; font-size: clamp(30px, 4vw, 42px); }
+.shopping-send { display: flex; gap: 8px; flex-wrap: wrap; }
+.shopping-add { margin: 10px 0 16px; max-width: 640px; }
+.shopping-notice { font-weight: 600; color: var(--accent); }
+.shopping-aisle { padding: 12px 18px; }
+.shopping-aisle-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shopping-aisle-head h3 { margin: 4px 0; }
+.shopping-reorder { display: inline-flex; gap: 6px; }
+.shopping-reorder button { padding: 4px 12px; min-height: 40px; }
+.shopping-items { list-style: none; padding: 0; margin: 6px 0; }
+.shopping-items li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 2px; border-bottom: 1px solid var(--border); font-size: 1.06em;
+}
+.shopping-check input { width: 26px; height: 26px; accent-color: var(--accent); cursor: pointer; }
+.shopping-item-name {
+  background: none; border: none; color: inherit; font: inherit;
+  padding: 6px 2px; cursor: pointer; text-align: left; flex: 1; min-width: 0;
+}
+.shopping-item-name .badge { margin-left: 8px; }
+.shopping-done { opacity: .85; }
+.shopping-overlay {
+  position: fixed; inset: 0; z-index: 200; background: rgba(20, 30, 18, .55);
+  display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+}
+@media (min-width: 640px) { .shopping-overlay { align-items: center; } }
+.shopping-sheet {
+  width: 100%; max-width: 520px; max-height: calc(100dvh - 24px); overflow-y: auto;
+  background: var(--surface); margin: 0;
+}
+.shopping-sheet h3 { margin: 4px 0 8px; font-size: 24px; }
+.shopping-field { display: block; font-weight: 700; margin: 14px 0; }
+.shopping-field select { display: block; margin-top: 6px; min-height: 48px; font-size: 17px; }
+.shopping-amount-row { display: flex; gap: 8px; margin-top: 6px; }
+.shopping-amount-row input { flex: 1; min-width: 0; font-size: 18px; }
+.shopping-sources { padding-left: 18px; }
+.shopping-sources li { margin: 6px 0; }
+.shopping-qr { text-align: center; }
+.shopping-qr img { max-width: 100%; height: auto; }
+.shopping-text-preview {
+  text-align: left; white-space: pre-wrap; background: var(--accent-soft);
+  border-radius: var(--radius); padding: 12px; font-size: 15px;
+}
+@media (min-width: 1100px) {
+  .shopping-aisle { padding: 14px 22px; }
+  .shopping-items li { font-size: 1.12em; padding: 9px 2px; }
+}

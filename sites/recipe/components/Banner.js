@@ -1,6 +1,6 @@
 // Top banner: restored light gradient + trail/node/motif art (the
 // pre-forest banner Gustavo preferred, 2026-12-29), with the annotated-book
-// logo + title on the left and the five kitchen icon nav circles on the
+// logo + title on the left and the six kitchen icon nav circles on the
 // right. Icons are detailed inline SVG matching the approved 2026-12-25
 // sheet: soft pastel circles, glossy shaded subjects (no emoji — the Pi
 // monitor lacks emoji fonts). Since 2026-12-29 this is ONE site with four
@@ -172,6 +172,40 @@ const ICONS = {
       </g>
     </svg>
   ),
+  shopping: (
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <defs>
+        <radialGradient id="ic-shopping-bg" cx=".38" cy=".3" r=".95">
+          <stop offset="0" stopColor="#fdeeda" /><stop offset="1" stopColor="#f3cf9f" />
+        </radialGradient>
+        <linearGradient id="ic-basket" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3d8a52" /><stop offset="1" stopColor="#1e5631" />
+        </linearGradient>
+        <radialGradient id="ic-apple" cx=".35" cy=".3" r=".95">
+          <stop offset="0" stopColor="#f28b82" /><stop offset="1" stopColor="#c0392b" />
+        </radialGradient>
+        <linearGradient id="ic-baguette" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f0b45e" /><stop offset="1" stopColor="#c47b24" />
+        </linearGradient>
+      </defs>
+      <circle cx="48" cy="48" r="46" fill="url(#ic-shopping-bg)" />
+      <ellipse cx="48" cy="84" rx="28" ry="4" fill="#a87f14" opacity=".22" />
+      <path d="M62 44l14-22c1.6-2.6 5.4-1 4.6 2L70 48z" fill="url(#ic-baguette)" />
+      <path d="M68 34l5 3M72 27l5 3" stroke="#fbeed3" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="38" cy="42" r="11" fill="url(#ic-apple)" />
+      <path d="M38 32c0-4 2-7 6-8" fill="none" stroke="#5f3a17" strokeWidth="3" strokeLinecap="round" />
+      <path d="M44 25c5-3 10-1 12 3-4 3-10 2-12-3z" fill="#43a047" />
+      <circle cx="34" cy="38" r="3" fill="#ffd9d2" opacity=".85" />
+      <circle cx="56" cy="44" r="9" fill="#f6c453" />
+      <circle cx="53" cy="41" r="2.6" fill="#ffe9b0" />
+      <path d="M14 50h68l-6 26a6 6 0 0 1-6 5H27a6 6 0 0 1-6-5z" fill="url(#ic-basket)" />
+      <g stroke="#bfe3c8" strokeWidth="3.4" strokeLinecap="round" opacity=".75">
+        <path d="M28 56l3 18M42 56l1 18M56 56l-1 18M69 56l-4 18" />
+      </g>
+      <rect x="12" y="46" width="72" height="8" rx="4" fill="#17452a" />
+      <rect x="12" y="46" width="72" height="3.4" rx="1.7" fill="#57b84e" opacity=".7" />
+    </svg>
+  ),
   settings: (
     <svg viewBox="0 0 96 96" aria-hidden="true">
       <defs>
@@ -209,10 +243,11 @@ const ICONS = {
 };
 
 const NAV = [
-  { id: 'recipe', label: 'Recipes', href: '/', match: (p) => !p.startsWith('/rise') && !p.startsWith('/drinks') && !p.startsWith('/bread') && !p.startsWith('/settings') },
+  { id: 'recipe', label: 'Recipes', href: '/', match: (p) => !p.startsWith('/rise') && !p.startsWith('/drinks') && !p.startsWith('/bread') && !p.startsWith('/shopping') && !p.startsWith('/settings') },
   { id: 'rise', label: 'Rise', href: '/rise', match: (p) => p.startsWith('/rise') },
   { id: 'drinks', label: 'Drinks', href: '/drinks', match: (p) => p.startsWith('/drinks') },
   { id: 'bread', label: 'Bread', href: '/bread', match: (p) => p.startsWith('/bread') },
+  { id: 'shopping', label: 'Shopping', href: '/shopping', match: (p) => p.startsWith('/shopping') },
   { id: 'settings', label: 'Settings', href: '/settings', match: (p) => p.startsWith('/settings') || p.startsWith('/admin') },
 ];
 

@@ -1,11 +1,12 @@
 import path from 'path';
 
-// One site, four sections, four separate SQLite files — all in the same
+// One site, five sections, five separate SQLite files — all in the same
 // data directory (the recipe-data Docker volume on the Pi):
 //   recipes.db  Recipes   (path from DATABASE_PATH, unchanged)
 //   rise.db     Rise
 //   drinks.db   Drinks
 //   bread.db    Bread
+//   shopping.db Shopping list
 // No cross-database joins: each section opens only its own file.
 export function dataDir() {
   const recipesPath = process.env.DATABASE_PATH
