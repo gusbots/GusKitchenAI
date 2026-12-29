@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { listRecipes, createRecipe } from '../../../lib/db.js';
 import { DIETARY_LABELS } from '../../../lib/seed-data.js';
+import { cleanCategory } from '../../../lib/categories.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,7 @@ export async function GET() {
 }
 
 // POST /api/recipes — create a main recipe
-// Body: { title, description?, labels?, ingredients?, steps? }
+// Body: { title, description?, category?, labels?, ingredients?, steps?, photo? }
 export async function POST(request) {
   const body = await request.json().catch(() => null);
   if (!body?.title?.trim()) {
@@ -20,6 +21,8 @@ export async function POST(request) {
   const node = createRecipe({
     title: body.title.trim(),
     description: body.description || '',
+    category: cleanCategory(body.category),
+    photo: typeof body.photo === 'string' ? body.photo : null,
     labels,
     ingredients: Array.isArray(body.ingredients) ? body.ingredients : [],
     steps: Array.isArray(body.steps) ? body.steps : [],

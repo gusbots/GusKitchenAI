@@ -13,7 +13,7 @@ export default async function EditPage({ params }) {
   // Strip nested DB rows before handing to the client form (same as branch
   // page), but keep the recipe-level description so the form can edit it.
   const { recipe, parent: _p, children: _c, ...rest } = node;
-  const plain = { ...rest, description: recipe?.description || '' };
+  const plain = { ...rest, description: recipe?.description || '', category: recipe?.category || '' };
   return (
     <div>
       <h2>Edit: {node.name}</h2>

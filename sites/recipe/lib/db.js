@@ -17,6 +17,7 @@ export function getDb() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       description TEXT DEFAULT '',
+      category TEXT DEFAULT '',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS nodes (
@@ -48,6 +49,12 @@ export function getDb() {
   // Migration: photo column added 2026-12-21 (edit + photo upload).
   const cols = db.prepare('PRAGMA table_info(nodes)').all().map((c) => c.name);
   if (!cols.includes('photo')) db.exec('ALTER TABLE nodes ADD COLUMN photo TEXT');
+  // Migration: category column added 2026-12-29. Nullable-by-default so
+  // existing recipes simply have no category until edited.
+  const recipeCols = db.prepare('PRAGMA table_info(recipes)').all().map((c) => c.name);
+  if (!recipeCols.includes('category')) {
+    db.exec("ALTER TABLE recipes ADD COLUMN category TEXT DEFAULT ''");
+  }
   seedIfEmpty(db);
   ensurePudding(db);
   return db;
@@ -56,8 +63,8 @@ export function getDb() {
 export function seedIfEmpty(database) {
   const count = database.prepare('SELECT COUNT(*) AS c FROM recipes').get().c;
   if (count > 0) return false;
-  const insertRecipe = database.prepare('INSERT INTO recipes (title, description) VALUES (?, ?)');
-  const recipeId = insertRecipe.run(SEED.recipe.title, SEED.recipe.description).lastInsertRowid;
+  const insertRecipe = database.prepare('INSERT INTO recipes (title, description, category) VALUES (?, ?, ?)');
+  const recipeId = insertRecipe.run(SEED.recipe.title, SEED.recipe.description, SEED.recipe.category || '').lastInsertRowid;
   const insertNode = database.prepare(
     `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -105,33 +112,34 @@ export function getNode(id) {
 export function allNodes() {
   const d = getDb();
   return d.prepare(
-    `SELECT nodes.*, recipes.title AS recipe_title FROM nodes
+    `SELECT nodes.*, recipes.title AS recipe_title, recipes.category AS category FROM nodes
      JOIN recipes ON recipes.id = nodes.recipe_id ORDER BY nodes.id`
   ).all().map(parseNode);
 }
 
-export function createRecipe({ title, description = '', labels = [], ingredients = [], steps = [] }) {
+export function createRecipe({ title, description = '', category = '', labels = [], ingredients = [], steps = [], photo = null }) {
   const d = getDb();
-  const recipeId = d.prepare('INSERT INTO recipes (title, description) VALUES (?, ?)').run(title, description).lastInsertRowid;
+  const recipeId = d.prepare('INSERT INTO recipes (title, description, category) VALUES (?, ?, ?)').run(title, description, category).lastInsertRowid;
   const nodeId = d.prepare(
-    `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps)
-     VALUES (?, NULL, 1, ?, '', 'Base recipe', NULL, NULL, ?, ?, ?)`
-  ).run(recipeId, `${title} (main)`, JSON.stringify(labels), JSON.stringify(ingredients), JSON.stringify(steps)).lastInsertRowid;
+    `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps, photo)
+     VALUES (?, NULL, 1, ?, '', 'Base recipe', NULL, NULL, ?, ?, ?, ?)`
+  ).run(recipeId, `${title} (main)`, JSON.stringify(labels), JSON.stringify(ingredients), JSON.stringify(steps), photo).lastInsertRowid;
   return getNode(nodeId);
 }
 
-export function createBranch(parentId, { name, note = '', reason = '', verdict = null, rating = null, labels, ingredients, steps }) {
+export function createBranch(parentId, { name, note = '', reason = '', verdict = null, rating = null, labels, ingredients, steps, photo = null }) {
   const d = getDb();
   const parent = getNode(parentId);
   if (!parent) return null;
   const nodeId = d.prepare(
-    `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps)
-     VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps, photo)
+     VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     parent.recipe_id, parentId, name, note, reason, verdict, rating,
     JSON.stringify(labels ?? parent.labels),
     JSON.stringify(ingredients ?? parent.ingredients),
-    JSON.stringify(steps ?? parent.steps)
+    JSON.stringify(steps ?? parent.steps),
+    photo
   ).lastInsertRowid;
   return getNode(nodeId);
 }
@@ -205,7 +213,7 @@ export function uploadsDir() {
   return dir;
 }
 
-export function updateNode(id, { name, description, note, reason, verdict, rating, labels, ingredients, steps, photo }) {
+export function updateNode(id, { name, description, category, note, reason, verdict, rating, labels, ingredients, steps, photo }) {
   const d = getDb();
   const current = getNode(id);
   if (!current) return null;
@@ -228,6 +236,11 @@ export function updateNode(id, { name, description, note, reason, verdict, ratin
     d.prepare('UPDATE recipes SET description = ? WHERE id = ?')
       .run(description, current.recipe_id);
   }
+  // Category is recipe-level too; only touch it when sent (main Edit form).
+  if (category !== undefined) {
+    d.prepare('UPDATE recipes SET category = ? WHERE id = ?')
+      .run(category, current.recipe_id);
+  }
   return getNode(id);
 }
 
@@ -236,12 +249,61 @@ export function updateNode(id, { name, description, note, reason, verdict, ratin
 export function ensurePudding(database) {
   const exists = database.prepare('SELECT id FROM recipes WHERE title = ?').get(PUDDING.recipe.title);
   if (exists) return false;
-  const recipeId = database.prepare('INSERT INTO recipes (title, description) VALUES (?, ?)')
-    .run(PUDDING.recipe.title, PUDDING.recipe.description).lastInsertRowid;
+  const recipeId = database.prepare('INSERT INTO recipes (title, description, category) VALUES (?, ?, ?)')
+    .run(PUDDING.recipe.title, PUDDING.recipe.description, PUDDING.recipe.category || 'Desserts').lastInsertRowid;
   database.prepare(
     `INSERT INTO nodes (recipe_id, parent_id, is_main, name, note, reason, verdict, rating, labels, ingredients, steps)
      VALUES (?, NULL, 1, ?, '', 'Base recipe', NULL, NULL, ?, ?, ?)`
   ).run(recipeId, 'Pudding (main)', JSON.stringify(PUDDING.labels),
         JSON.stringify(PUDDING.ingredients), JSON.stringify(PUDDING.steps));
   return true;
+}
+
+/** Photo files in uploads/ that no node references (replaced photos,
+ *  failed adds). Returns [{ file, url, size, modified }], newest first. */
+export function listOrphanPhotos() {
+  const d = getDb();
+  const referenced = new Set(
+    d.prepare("SELECT photo FROM nodes WHERE photo IS NOT NULL AND photo != ''").all()
+      .map((r) => path.basename(r.photo))
+  );
+  const dir = uploadsDir();
+  return fs.readdirSync(dir)
+    .filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f) && !referenced.has(f))
+    .map((f) => {
+      const st = fs.statSync(path.join(dir, f));
+      return { file: f, url: `/api/photos/${f}`, size: st.size, modified: st.mtime.toISOString() };
+    })
+    .sort((a, b) => b.modified.localeCompare(a.modified));
+}
+
+function safePhotoPath(file) {
+  const safe = path.basename(String(file || ''));
+  if (!/\.(jpe?g|png|webp|gif)$/i.test(safe)) return null;
+  return { safe, full: path.join(uploadsDir(), safe) };
+}
+
+/** Delete an uploaded photo only if it is still unreferenced. */
+export function deleteOrphanPhoto(file) {
+  const target = safePhotoPath(file);
+  if (!target) return { error: 'bad file name' };
+  if (!listOrphanPhotos().some((o) => o.file === target.safe)) {
+    return { error: 'photo is referenced by a recipe (or already gone)' };
+  }
+  fs.unlinkSync(target.full);
+  return { deleted: target.safe };
+}
+
+/** Point a node's photo at an orphaned upload (relink). */
+export function relinkOrphanPhoto(file, nodeId) {
+  const target = safePhotoPath(file);
+  if (!target) return { error: 'bad file name' };
+  if (!listOrphanPhotos().some((o) => o.file === target.safe)) {
+    return { error: 'photo is referenced by a recipe (or already gone)' };
+  }
+  const node = getNode(Number(nodeId));
+  if (!node) return { error: 'recipe version not found' };
+  getDb().prepare('UPDATE nodes SET photo = ? WHERE id = ?')
+    .run(`/api/photos/${target.safe}`, node.id);
+  return { node: getNode(node.id) };
 }

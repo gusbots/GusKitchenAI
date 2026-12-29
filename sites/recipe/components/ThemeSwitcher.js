@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 
 export const THEMES = [
+  { id: 'forest', name: 'Forest green + gold (default)' },
   { id: 'green', name: 'Current green' },
   { id: 'bakery', name: 'Warm bakery' },
   { id: 'minimal', name: 'Clean minimal' },
@@ -24,10 +25,10 @@ export const LAYOUTS = [
 ];
 
 export default function ThemeSwitcher() {
-  const [theme, setTheme] = useState('green');
+  const [theme, setTheme] = useState('forest');
   const [layout, setLayout] = useState('kitchen');
   useEffect(() => {
-    const savedTheme = localStorage.getItem('recipe-branches-theme');
+    const savedTheme = localStorage.getItem('recipe-branches-theme-v2');
     if (savedTheme) { setTheme(savedTheme); document.documentElement.dataset.theme = savedTheme; }
     const savedLayout = localStorage.getItem('recipe-branches-layout') || 'kitchen';
     setLayout(savedLayout);
@@ -36,7 +37,7 @@ export default function ThemeSwitcher() {
   function chooseTheme(id) {
     setTheme(id);
     document.documentElement.dataset.theme = id;
-    localStorage.setItem('recipe-branches-theme', id);
+    localStorage.setItem('recipe-branches-theme-v2', id);
   }
   function chooseLayout(id) {
     setLayout(id);

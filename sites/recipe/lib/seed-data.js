@@ -39,7 +39,7 @@ function stepsWith(replacements) {
 }
 
 export const SEED = {
-  recipe: { title: 'Waffles', description: 'Crisp outside, fluffy inside. The main recipe every branch grows from.' },
+  recipe: { title: 'Waffles', category: 'Breakfast', description: 'Crisp outside, fluffy inside. The main recipe every branch grows from.' },
   nodes: [
     {
       key: 'main', parentKey: null, isMain: 1, name: 'Waffles (main)',
@@ -86,7 +86,7 @@ export const SEED = {
 
 // Second main recipe: Brazilian-style caramel pudding (pudim).
 export const PUDDING = {
-  recipe: { title: 'Pudding', description: 'Silky caramel custard, baked in a water bath and flipped so the caramel runs over the top.' },
+  recipe: { title: 'Pudding', category: 'Desserts', description: 'Silky caramel custard, baked in a water bath and flipped so the caramel runs over the top.' },
   labels: ['Vegetarian', 'Gluten-free'],
   ingredients: [
     { amount: 1, unit: 'cup', name: 'sugar', note: 'for the caramel' },

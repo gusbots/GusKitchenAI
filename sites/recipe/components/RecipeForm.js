@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { DIETARY_LABELS } from '../lib/seed-data.js';
+import { CATEGORIES } from '../lib/categories.js';
 
 function ingredientsToText(ingredients) {
   return (ingredients || []).map((i) => `${i.amount} ${i.unit} ${i.name}${i.note ? `, ${i.note}` : ''}`).join('\n');
@@ -54,12 +55,16 @@ export default function RecipeForm({ mode, parent, node }) {
       photo = upData.url;
     }
     const description = form.get('description');
+    const category = form.get('category');
     const payload = {
       title: form.get('title') || undefined,
       name: form.get('name') || undefined,
-      // Branch form has no description field; omit it so saving a branch
-      // never overwrites the recipe-level description.
+      // Only the main recipe has a description field; omit it otherwise so
+      // saving a branch never overwrites the main description.
       description: description === null ? undefined : description,
+      // Category is recipe-level; omit when the form has no field (branches)
+      // so saving a branch never wipes it.
+      category: category === null ? undefined : category,
       reason: form.get('reason') || '',
       note: form.get('note') || '',
       verdict: form.get('verdict') || null,
@@ -87,16 +92,30 @@ export default function RecipeForm({ mode, parent, node }) {
             <input id="title" name="title" type="text" required placeholder="Waffles" /></div>
           <div className="field"><label htmlFor="description">Short description</label>
             <input id="description" name="description" type="text" placeholder="Crisp outside, fluffy inside." /></div>
+          <div className="field"><label htmlFor="category">Category</label>
+            <input id="category" name="category" type="text" list="category-options"
+              placeholder="Entrées, Desserts, Bread…" />
+            <datalist id="category-options">
+              {CATEGORIES.map((c) => <option key={c} value={c} />)}
+            </datalist></div>
         </>
       ) : (
         <>
           <div className="field"><label htmlFor="name">{mode === 'edit' ? 'Name' : 'Branch name'}</label>
             <input id="name" name="name" type="text" required placeholder="Almond milk waffles" defaultValue={node?.name || ''} /></div>
-          {mode === 'edit' && (
-            <div className="field"><label htmlFor="description">Description</label>
-              <textarea id="description" name="description" rows={3}
-                placeholder="Shown under the title on the recipe page."
-                defaultValue={node?.description || ''} /></div>
+          {mode === 'edit' && node?.is_main && (
+            <>
+              <div className="field"><label htmlFor="description">Description (main recipe)</label>
+                <textarea id="description" name="description" rows={3}
+                  placeholder="Shown under the title on the recipe page."
+                  defaultValue={node?.description || ''} /></div>
+              <div className="field"><label htmlFor="category">Category</label>
+                <input id="category" name="category" type="text" list="category-options"
+                  placeholder="Entrées, Desserts, Bread…" defaultValue={node?.category || ''} />
+                <datalist id="category-options">
+                  {CATEGORIES.map((c) => <option key={c} value={c} />)}
+                </datalist></div>
+            </>
           )}
           <div className="field"><label htmlFor="reason">Why did you change it?</label>
             <input id="reason" name="reason" type="text" placeholder="Ran out of regular milk" defaultValue={node?.reason || ''} /></div>
@@ -131,7 +150,7 @@ export default function RecipeForm({ mode, parent, node }) {
           defaultValue={base ? ingredientsToText(base.ingredients) : '2 cup all-purpose flour\n1.75 cup milk\n2 piece egg\n0.5 cup butter, melted'} />
       </div>
       <div className="field">
-        <label htmlFor="steps">Process (one step per line)</label>
+        <label htmlFor="steps">Process (one step per line — durations like “Bake 25 minutes” become timers in Cook mode)</label>
         <textarea id="steps" name="steps" rows={7} required
           defaultValue={base ? stepsToText(base.steps) : 'Whisk the dry ingredients.\nWhisk the wet ingredients.\nCombine, rest 5 minutes, cook until golden.'} />
       </div>

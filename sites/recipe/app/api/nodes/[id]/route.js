@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getNode, diffIngredients } from '../../../../lib/db.js';
+import { cleanCategory } from '../../../../lib/categories.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,8 @@ export async function PATCH(request, { params }) {
   const { id } = await params;
   const body = await request.json().catch(() => ({}));
   const { updateNode } = await import('../../../../lib/db.js');
+  if (body.category !== undefined) body.category = cleanCategory(body.category);
+  if (body.photo !== undefined && body.photo !== null && typeof body.photo !== 'string') delete body.photo;
   const node = updateNode(Number(id), body);
   if (!node) return NextResponse.json({ error: 'not found' }, { status: 404 });
   return NextResponse.json({ node });

@@ -14,7 +14,7 @@ export function RecordRecent({ id }) {
   return null;
 }
 
-/** Last five opened recipes on this device, most recent first. */
+/** Last six opened recipes on this device, most recent first. */
 export default function RecentRecipes() {
   const [recent, setRecent] = useState(null);
 
@@ -26,7 +26,7 @@ export default function RecentRecipes() {
       .then((r) => r.json())
       .then((data) => {
         const byId = new Map((data.nodes || []).map((n) => [n.id, n]));
-        setRecent(ids.map((id) => byId.get(id)).filter(Boolean).slice(0, 5));
+        setRecent(ids.map((id) => byId.get(id)).filter(Boolean).slice(0, 6));
       })
       .catch(() => setRecent([]));
   }, []);

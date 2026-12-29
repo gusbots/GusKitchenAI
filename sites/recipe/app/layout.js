@@ -11,13 +11,13 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="green" data-layout="kitchen" suppressHydrationWarning>
+    <html lang="en" data-theme="forest" data-layout="kitchen" suppressHydrationWarning>
       <body>
         <Banner />
         <main>
           <div className="toolbar">
             <nav>
-              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
+              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/admin/photos">Photo cleanup</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
             </nav>
             <ThemeSwitcher />
           </div>

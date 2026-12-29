@@ -1,6 +1,17 @@
 /* Six themes. Each changes colors, font feel and corner shape.
    Banner art is per-theme; the page background stays plain. */
-:root, [data-theme='green'] {
+/* Forest green + gold on parchment — the approved default (2026-12-25 mock):
+   deep green banner bar, gold accents, annotated-book logo, icon nav. */
+:root, [data-theme='forest'] {
+  --bg: #f6efdd; --surface: #fdf8ea; --text: #26301f; --muted: #6d715c;
+  --accent: #1e5631; --accent-soft: #e4ecd4; --border: #d8cba6; --radius: 14px;
+  --gold: #c9a227;
+  --font: Georgia, 'Times New Roman', serif;
+  --banner-bg: linear-gradient(120deg, #143d22, #1e5631 55%, #275f38);
+  --banner-text: #f7ecd2; --banner-muted: #d9c98f;
+  --banner-motif: #c9a227; --banner-motif-alt: #d96f32; --banner-trail: #c9a227;
+}
+[data-theme='green'] {
   --bg: #f7faf5; --surface: #ffffff; --text: #1c2b1a; --muted: #5b6b58;
   --accent: #2e7d32; --accent-soft: #e3f0e1; --border: #d5e2d2; --radius: 14px;
   --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -46,20 +57,40 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
 a { color: var(--accent); }
+:root { --gold: #c9a227; --banner-text: var(--text); --banner-muted: var(--muted); }
 main { max-width: 960px; margin: 0 auto; padding: 16px; }
 .muted { color: var(--muted); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin: 12px 0; }
 
-/* Banner: art only here, never the whole page */
-.banner { position: relative; height: 110px; overflow: hidden; background: var(--banner-bg); border-bottom: 1px solid var(--border); }
-.banner-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.banner-trail { stroke: var(--banner-trail); opacity: .65; }
-.banner-node { fill: var(--banner-trail); }
-.banner-motif { fill: var(--banner-motif); opacity: .8; }
-.banner-motif.alt { fill: var(--banner-motif-alt); }
-.banner-text { position: relative; max-width: 960px; margin: 0 auto; padding: 26px 16px; display: flex; flex-direction: column; }
-.banner-text strong { font-size: 28px; }
-.banner-text span { color: var(--muted); }
+/* Banner: one bar — logo/title left, five kitchen icons right.
+   Forest theme makes it a deep green bar with gold; other themes keep
+   their own banner background and readable text colors. */
+.banner { background: var(--banner-bg); border-bottom: 3px solid var(--gold); }
+.banner-inner {
+  max-width: 1400px; margin: 0 auto; padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.banner-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--banner-text); min-width: 0; }
+.banner-logo { width: 58px; height: 58px; flex: none; }
+.banner-text { display: flex; flex-direction: column; line-height: 1.2; }
+.banner-text strong { font-size: clamp(22px, 3.4vw, 32px); letter-spacing: .01em; }
+.banner-text span { color: var(--banner-muted); font-size: clamp(12px, 1.8vw, 15px); }
+.banner-nav { display: flex; gap: clamp(6px, 1.6vw, 18px); align-items: flex-start; }
+.banner-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-decoration: none; color: var(--banner-text); font-size: 13px; font-weight: 600;
+  padding: 4px; border-radius: 12px; min-width: 52px;
+}
+.banner-icon svg { width: 46px; height: 46px; display: block; }
+.banner-icon.current { outline: 2px solid var(--gold); outline-offset: 1px; }
+.banner-icon.inactive { opacity: .55; cursor: default; }
+@media (max-width: 640px) {
+  .banner-inner { padding: 8px 12px; }
+  .banner-logo { width: 44px; height: 44px; }
+  .banner-icon { min-width: 44px; font-size: 11px; }
+  .banner-icon svg { width: 36px; height: 36px; }
+  .banner-text span { display: none; }
+}
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 14px 0; }
 .search-form { display: flex; gap: 8px; flex: 1; min-width: 240px; }
@@ -103,14 +134,53 @@ button.secondary, .button.secondary { background: var(--surface); color: var(--a
 .sponsored-label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
 .steps li { margin: 10px 0; }
 
-/* Cook mode */
-.cook { text-align: center; padding: 24px 8px; }
-.cook-step { font-size: clamp(24px, 5vw, 38px); line-height: 1.35; margin: 28px 0; }
-.cook-ingredients { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.progress { height: 8px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
+/* Cook mode: all ingredients always visible, current step highlighted.
+   Wide/kitchen screen: ingredients left, step right.
+   Phone: ingredients top, step bottom. */
+.cook { padding: 16px 4px; }
+.cook-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cook-head h2 { margin: 6px 0; flex: 1; }
+.cook-exit { font-size: 18px; padding: 12px 20px; }
+.cook-layout { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 22px; align-items: start; margin-top: 14px; }
+.cook-all-ingredients { margin: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.cook-ingredient-list li { padding: 8px 10px; border-radius: 10px; }
+.cook-ing { opacity: .62; }
+.cook-ing-active { background: var(--accent-soft); outline: 2px solid var(--gold); opacity: 1; font-weight: 600; }
+.cook-highlight-note { font-size: 13px; }
+.cook-main { text-align: center; padding-top: 8px; }
+.cook-step { font-size: clamp(24px, 4.2vw, 38px); line-height: 1.35; margin: 22px 0; }
+.progress { height: 8px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; margin-top: 10px; }
 .progress > div { height: 100%; background: var(--accent); transition: width .25s; }
-.cook-nav { display: flex; gap: 12px; justify-content: center; margin-top: 28px; }
-.cook-nav button { font-size: 20px; padding: 14px 34px; }
+.cook-nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+.cook-nav button, .cook-nav .button { font-size: 20px; padding: 14px 30px; }
+.cook-timer-offers { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+.cook-timer-offers button { font-size: 18px; padding: 12px 22px; border-color: var(--gold); }
+.cook-timers { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 14px 0; }
+.cook-timer {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+  background: var(--surface); border: 2px solid var(--gold); border-radius: var(--radius); padding: 10px 18px;
+}
+.cook-timer-clock { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cook-timer.finished { background: var(--accent-soft); border-color: var(--accent); }
+@media (max-width: 820px) {
+  .cook-layout { grid-template-columns: 1fr; }
+  .cook-all-ingredients { position: static; max-height: none; }
+  .cook-step { margin: 16px 0; }
+}
+
+/* Categories on the home page + category badge */
+.categories { margin-top: 28px; }
+.category-block { margin: 18px 0 26px; }
+.category-block h3 { margin-bottom: 4px; }
+.category-badge { text-decoration: none; font-weight: 700; border-color: var(--gold); }
+
+/* Orphan photo cleanup */
+.orphan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
+.orphan-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.orphan-card img { width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius); }
+.orphan-card .orphan-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.orphan-card select { width: 100%; }
+button.danger { background: #b3261e; border-color: #b3261e; }
 
 /* Forms */
 form .field { display: block; margin: 14px 0; }
@@ -148,7 +218,6 @@ button, .button, a, select { touch-action: manipulation; }
 
 /* Layout: Kitchen wide (default) — fills a kitchen monitor, big touch targets */
 [data-layout='kitchen'] main { max-width: 1400px; padding: 24px 32px; font-size: 18px; }
-[data-layout='kitchen'] .banner-text { max-width: 1400px; padding-left: 32px; padding-right: 32px; }
 [data-layout='kitchen'] .node-card { padding: 18px 22px; margin: 16px 0; }
 [data-layout='kitchen'] .tree ul { padding-left: 52px; margin-left: 14px; border-left: 4px solid var(--accent-soft); }
 [data-layout='kitchen'] .card { padding: 22px; }
@@ -163,7 +232,6 @@ button, .button, a, select { touch-action: manipulation; }
 
 /* Layout: Tree focus — widest page, tree indents like tabs */
 [data-layout='tree'] main { max-width: 1500px; padding: 20px 28px; }
-[data-layout='tree'] .banner-text { max-width: 1500px; }
 [data-layout='tree'] .tree ul { padding-left: 72px; margin-left: 18px; border-left: 3px dashed var(--accent); }
 [data-layout='tree'] .node-card { margin: 14px 0; padding: 16px 20px; }
 [data-layout='tree'] .recipe-layout { grid-template-columns: 380px 1fr; }

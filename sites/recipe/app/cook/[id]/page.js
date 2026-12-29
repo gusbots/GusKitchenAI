@@ -9,5 +9,5 @@ export default async function CookPage({ params }) {
   const node = getNode(Number(id));
   if (!node) notFound();
   const { recipe, parent, children, ...plain } = node;
-  return <CookMode node={plain} />;
+  return <CookMode node={plain} category={recipe?.category || ''} />;
 }

@@ -29,6 +29,9 @@ export default async function RecipePage({ params }) {
           ? <span className="muted"> · branch of <a href={`/recipe/${node.parent.id}`}>{node.parent.name}</a></span>
           : <span className="muted"> · main recipe</span>}
       </div>
+      {node.recipe?.category && (
+        <p><a className="badge category-badge" href={`/?category=${encodeURIComponent(node.recipe.category)}`}>{node.recipe.category}</a></p>
+      )}
       <Badges labels={node.labels} />
       {node.reason && <p className="muted">Why this version exists: {node.reason}</p>}
       {node.note && <p>{node.note}</p>}
