@@ -24,7 +24,9 @@ export const LAYOUTS = [
   { id: 'facts', name: 'Facts first (BBC-style)' },
 ];
 
-export default function ThemeSwitcher() {
+// Mounted in the root layout with showPickers={false} so the saved
+// theme/layout apply on every page; the pickers themselves live in Settings.
+export default function ThemeSwitcher({ showPickers = true }) {
   const [theme, setTheme] = useState('forest');
   const [layout, setLayout] = useState('kitchen');
   useEffect(() => {
@@ -44,8 +46,9 @@ export default function ThemeSwitcher() {
     document.documentElement.dataset.layout = id;
     localStorage.setItem('recipe-branches-layout', id);
   }
+  if (!showPickers) return null;
   return (
-    <span className="theme-switcher">
+    <span className="theme-switcher settings-pickers">
       <label>
         Theme{' '}
         <select value={theme} onChange={(e) => chooseTheme(e.target.value)} aria-label="Theme">

@@ -7,10 +7,10 @@ export default function AdminPhotosPage() {
     <div>
       <h2>Photo cleanup</h2>
       <p className="muted">
-        Uploaded photos that no recipe version points at anymore — replaced
-        photos and uploads from adds that didn&apos;t save. Relink one to a
-        version (for example, an older waffle photo back onto Waffles), or
-        delete it. Photos still used by a recipe never appear here.
+        Duplicate copies of photos recipes already use, truly unlinked
+        uploads, and — for reference — the linked photos themselves.
+        Only unlinked copies can be relinked or deleted; a photo a recipe
+        uses is never deletable here. <a href="/settings">Back to Settings</a>
       </p>
       <OrphanPhotos />
     </div>

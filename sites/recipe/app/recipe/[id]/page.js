@@ -49,9 +49,9 @@ export default async function RecipePage({ params }) {
       </p>
 
       <div className="recipe-layout">
-        <section className="card" aria-label="Ingredients">
+        <section className="card ingredients-card" aria-label="Ingredients">
           <h3>Ingredients</h3>
-          <p className="muted">Tap an amount to change its unit.</p>
+          <p className="muted ingredients-hint">Tap an amount to change its unit.</p>
           <IngredientList ingredients={node.ingredients} />
         </section>
         <section className="card" aria-label="Process">

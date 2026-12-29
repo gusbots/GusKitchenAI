@@ -17,9 +17,9 @@ export default function RootLayout({ children }) {
         <main>
           <div className="toolbar">
             <nav>
-              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/admin/photos">Photo cleanup</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
+              <a href="/">Home</a>{' · '}<a href="/new">Add recipe</a>{' · '}<a href="/settings">Settings</a>{' · '}<a href="/#sign-in">Sign in</a>{' · '}<a href="/api/recipes">API</a>
             </nav>
-            <ThemeSwitcher />
+            <ThemeSwitcher showPickers={false} />
           </div>
           {children}
           <footer className="muted" style={{ marginTop: 40, fontSize: 14 }}>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { listOrphanPhotos, deleteOrphanPhoto, relinkOrphanPhoto, allNodes } from '../../../../lib/db.js';
+import { listPhotoCleanup, deleteOrphanPhoto, relinkOrphanPhoto, allNodes } from '../../../../lib/db.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,10 +7,14 @@ export const dynamic = 'force-dynamic';
 // (Cloudflare Access / login is a separate pending item) — it only ever
 // touches photos no recipe references, and re-checks before deleting.
 
-// GET /api/admin/photos — unlinked uploads + versions available to relink to
+// GET /api/admin/photos — photos grouped as linked / duplicates of a
+// linked photo / truly unlinked, plus versions available to relink to
 export async function GET() {
+  const { linked, duplicates, orphans } = listPhotoCleanup();
   return NextResponse.json({
-    orphans: listOrphanPhotos(),
+    linked,
+    duplicates,
+    orphans,
     nodes: allNodes().map((n) => ({ id: n.id, name: n.name, recipe_title: n.recipe_title, photo: n.photo || null })),
   });
 }

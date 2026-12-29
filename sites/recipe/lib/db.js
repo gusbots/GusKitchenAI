@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'fs';
+import crypto from 'crypto';
 import path from 'path';
 import { SEED, PUDDING } from './seed-data.js';
 import { CURRENT_TERMS_VERSION } from './terms.js';
@@ -259,31 +260,100 @@ export function ensurePudding(database) {
   return true;
 }
 
-/** Photo files in uploads/ that no node references (replaced photos,
- *  failed adds). Returns [{ file, url, size, modified }], newest first. */
-export function listOrphanPhotos() {
+/** Normalize a stored photo reference to just its file name.
+ *  Production rows have held several shapes over time:
+ *  "/api/photos/123-abc.jpg", a full "https://recipe.gusbots.com/api/photos/…"
+ *  URL, a bare file name, and values with a "?query" / "#hash" suffix or
+ *  percent-encoding. All of those must count as referencing the same file,
+ *  or a linked photo wrongly shows up in cleanup as unlinked. */
+export function photoFileName(ref) {
+  if (!ref) return null;
+  let value = String(ref).trim();
+  value = value.split(/[?#]/)[0];
+  try { value = decodeURIComponent(value); } catch { /* keep raw */ }
+  const name = path.basename(value);
+  return /\.(jpe?g|png|webp|gif)$/i.test(name) ? name : null;
+}
+
+/** Every uploaded photo with its link status, grouped for cleanup:
+ *  - linked:     a recipe version points at this exact file (never deletable here)
+ *  - duplicates: unlinked, but byte-identical to a linked photo — this is
+ *                why cleanup "showed photos that are already linked": the
+ *                same picture was uploaded twice (e.g. once by the old
+ *                add-form bug, once via Edit), one copy linked, one not.
+ *  - orphans:    unlinked and not a copy of anything linked (a duplicate
+ *                of another orphan is labeled with duplicateOf).
+ *  Each entry: { file, url, size, modified, hash, linkedTo, duplicateOf }.
+ *  linkedTo: [{ id, name, recipe_title }] for linked files, else [].
+ *  duplicateOf: file name of the identical linked/orphan original, else null. */
+export function listPhotoCleanup() {
   const d = getDb();
-  const referenced = new Set(
-    d.prepare("SELECT photo FROM nodes WHERE photo IS NOT NULL AND photo != ''").all()
-      .map((r) => path.basename(r.photo))
-  );
+  const linkedTo = new Map(); // file name -> [{id, name, recipe_title}]
+  const rows = d.prepare(
+    `SELECT n.id, n.name, n.photo, r.title AS recipe_title
+     FROM nodes n JOIN recipes r ON r.id = n.recipe_id
+     WHERE n.photo IS NOT NULL AND n.photo != ''`
+  ).all();
+  for (const row of rows) {
+    const name = photoFileName(row.photo);
+    if (!name) continue;
+    if (!linkedTo.has(name)) linkedTo.set(name, []);
+    linkedTo.get(name).push({ id: row.id, name: row.name, recipe_title: row.recipe_title });
+  }
   const dir = uploadsDir();
-  return fs.readdirSync(dir)
-    .filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f) && !referenced.has(f))
+  const files = fs.readdirSync(dir)
+    .filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f))
     .map((f) => {
-      const st = fs.statSync(path.join(dir, f));
-      return { file: f, url: `/api/photos/${f}`, size: st.size, modified: st.mtime.toISOString() };
+      const full = path.join(dir, f);
+      const st = fs.statSync(full);
+      const hash = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+      return {
+        file: f, url: `/api/photos/${f}`, size: st.size,
+        modified: st.mtime.toISOString(), hash,
+        linkedTo: linkedTo.get(f) || [], duplicateOf: null,
+      };
     })
+    .sort((a, b) => b.modified.localeCompare(a.modified));
+  // Identical content: prefer a linked file as the "original" a duplicate
+  // points at; otherwise the oldest orphan copy is the original.
+  const byHash = new Map();
+  for (const f of files) {
+    if (!byHash.has(f.hash)) byHash.set(f.hash, []);
+    byHash.get(f.hash).push(f);
+  }
+  for (const group of byHash.values()) {
+    if (group.length < 2) continue;
+    const original = group.find((f) => f.linkedTo.length > 0)
+      || [...group].sort((a, b) => a.modified.localeCompare(b.modified))[0];
+    for (const f of group) {
+      if (f !== original && f.linkedTo.length === 0) f.duplicateOf = original.file;
+    }
+  }
+  const linked = files.filter((f) => f.linkedTo.length > 0);
+  const unlinked = files.filter((f) => f.linkedTo.length === 0);
+  const duplicates = unlinked.filter((f) => f.duplicateOf
+    && linked.some((l) => l.file === f.duplicateOf));
+  const orphans = unlinked.filter((f) => !duplicates.includes(f));
+  return { linked, duplicates, orphans };
+}
+
+/** Unlinked uploads only (orphans + duplicate copies), newest first.
+ *  Linked photos are never in this list, whatever URL shape stored them. */
+export function listOrphanPhotos() {
+  const { duplicates, orphans } = listPhotoCleanup();
+  return [...duplicates, ...orphans]
     .sort((a, b) => b.modified.localeCompare(a.modified));
 }
 
 function safePhotoPath(file) {
-  const safe = path.basename(String(file || ''));
-  if (!/\.(jpe?g|png|webp|gif)$/i.test(safe)) return null;
+  const safe = photoFileName(file);
+  if (!safe) return null;
   return { safe, full: path.join(uploadsDir(), safe) };
 }
 
-/** Delete an uploaded photo only if it is still unreferenced. */
+/** Delete an uploaded photo only if it is still unreferenced.
+ *  A duplicate copy of a linked photo may be deleted — the linked
+ *  original file is a different file and stays untouched. */
 export function deleteOrphanPhoto(file) {
   const target = safePhotoPath(file);
   if (!target) return { error: 'bad file name' };

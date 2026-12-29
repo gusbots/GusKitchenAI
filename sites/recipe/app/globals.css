@@ -7,9 +7,11 @@
   --accent: #1e5631; --accent-soft: #e4ecd4; --border: #d8cba6; --radius: 14px;
   --gold: #c9a227;
   --font: Georgia, 'Times New Roman', serif;
-  --banner-bg: linear-gradient(120deg, #143d22, #1e5631 55%, #275f38);
-  --banner-text: #f7ecd2; --banner-muted: #d9c98f;
-  --banner-motif: #c9a227; --banner-motif-alt: #d96f32; --banner-trail: #c9a227;
+  /* Restored 2026-12-29: the light pre-forest banner background Gustavo
+     preferred — soft green to cream to peach, with trail/node/motif art. */
+  --banner-bg: linear-gradient(120deg, #dff0d8, #f3f8e8 45%, #fdf3d8 75%, #ffe9c9);
+  --banner-text: #17452a; --banner-muted: #4d6448;
+  --banner-motif: #7cb342; --banner-motif-alt: #e8a33d; --banner-trail: #2e7d32;
 }
 [data-theme='green'] {
   --bg: #f7faf5; --surface: #ffffff; --text: #1c2b1a; --muted: #5b6b58;
@@ -65,8 +67,15 @@ main { max-width: 960px; margin: 0 auto; padding: 16px; }
 /* Banner: one bar — logo/title left, five kitchen icons right.
    Forest theme makes it a deep green bar with gold; other themes keep
    their own banner background and readable text colors. */
-.banner { background: var(--banner-bg); border-bottom: 3px solid var(--gold); }
+.banner { position: relative; overflow: hidden; background: var(--banner-bg); border-bottom: 3px solid var(--gold); }
+.banner-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.banner-trail { stroke: var(--banner-trail); opacity: .55; }
+.banner-node { fill: var(--banner-trail); opacity: .75; }
+.banner-node-ring { fill: none; stroke: var(--banner-trail); stroke-width: 3; opacity: .75; }
+.banner-motif { fill: var(--banner-motif); opacity: .32; }
+.banner-motif.alt { fill: var(--banner-motif-alt); }
 .banner-inner {
+  position: relative; z-index: 1;
   max-width: 1400px; margin: 0 auto; padding: 10px 20px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
 }
@@ -81,14 +90,14 @@ main { max-width: 960px; margin: 0 auto; padding: 16px; }
   text-decoration: none; color: var(--banner-text); font-size: 13px; font-weight: 600;
   padding: 4px; border-radius: 12px; min-width: 52px;
 }
-.banner-icon svg { width: 46px; height: 46px; display: block; }
+.banner-icon svg { width: 56px; height: 56px; display: block; filter: drop-shadow(0 2px 3px rgba(23,69,42,.25)); }
 .banner-icon.current { outline: 2px solid var(--gold); outline-offset: 1px; }
-.banner-icon.inactive { opacity: .55; cursor: default; }
+.banner-icon.inactive { opacity: .62; cursor: default; }
 @media (max-width: 640px) {
   .banner-inner { padding: 8px 12px; }
   .banner-logo { width: 44px; height: 44px; }
   .banner-icon { min-width: 44px; font-size: 11px; }
-  .banner-icon svg { width: 36px; height: 36px; }
+  .banner-icon svg { width: 42px; height: 42px; }
   .banner-text span { display: none; }
 }
 
@@ -124,9 +133,12 @@ button.secondary, .button.secondary { background: var(--surface); color: var(--a
 /* Clean recipe page: same place every time */
 .recipe-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
 @media (max-width: 720px) { .recipe-layout { grid-template-columns: 1fr; } }
-.ingredients { list-style: none; padding: 0; }
-.ingredients li { padding: 7px 0; border-bottom: 1px solid var(--border); }
-.amount { background: var(--accent-soft); color: var(--text); border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.ingredients { list-style: none; padding: 0; margin: 6px 0; line-height: 1.32; }
+.ingredients li { padding: 3px 2px; border-bottom: 1px solid var(--border); }
+.amount { background: var(--accent-soft); color: var(--text); border: 1px solid var(--border); padding: 0 8px; border-radius: 999px; font-weight: 600; font-size: .94em; }
+.ingredients-card { padding: 12px 16px; }
+.ingredients-card h3 { margin: 2px 0 2px; }
+.ingredients-hint { margin: 0 0 4px; font-size: .9em; }
 .unit-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .unit { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; }
 .unit.active { background: var(--accent); color: #fff; }
@@ -224,7 +236,7 @@ button, .button, a, select { touch-action: manipulation; }
 [data-layout='kitchen'] button, [data-layout='kitchen'] .button { padding: 14px 24px; font-size: 18px; }
 [data-layout='kitchen'] select, [data-layout='kitchen'] input[type='search'] { padding: 14px 16px; font-size: 18px; }
 [data-layout='kitchen'] .recipe-layout { grid-template-columns: 420px 1fr; gap: 28px; }
-[data-layout='kitchen'] .ingredients li { padding: 12px 0; }
+[data-layout='kitchen'] .ingredients li { padding: 4px 2px; }
 [data-layout='kitchen'] .steps li { margin: 16px 0; }
 
 /* Layout: Classic centered — the original narrow column */
@@ -289,9 +301,9 @@ button, .button, a, select { touch-action: manipulation; }
 /* Layout: Checklist cook — Tasty Recipes / WP Recipe Maker pattern:
    big tick boxes on ingredients, numbered step circles, wide and calm */
 [data-layout='checklist'] main { max-width: 1320px; font-size: 18px; }
-[data-layout='checklist'] .ingredients li { padding: 14px 0 14px 44px; position: relative; }
+[data-layout='checklist'] .ingredients li { padding: 5px 0 5px 40px; position: relative; }
 [data-layout='checklist'] .ingredients li::before {
-  content: ''; position: absolute; left: 2px; top: 14px; width: 26px; height: 26px;
+  content: ''; position: absolute; left: 2px; top: 5px; width: 24px; height: 24px;
   border: 2px solid var(--accent); border-radius: 6px; background: var(--surface);
 }
 [data-layout='checklist'] .steps { list-style: none; counter-reset: step; padding-left: 0; }
@@ -333,3 +345,8 @@ img { -webkit-user-drag: none; user-select: none; }
 .recent-photo { width: 100%; height: 110px; object-fit: cover; border-radius: var(--radius); }
 .recent-photo-empty { display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
 .recent-name { font-weight: 700; font-size: 1.05em; }
+
+/* Settings page pickers: big touch targets, stacked */
+.settings-pickers { display: flex; flex-wrap: wrap; gap: 16px; }
+.settings-pickers label { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.settings-pickers select { min-height: 48px; font-size: 17px; }
