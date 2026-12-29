@@ -202,8 +202,11 @@ export default function RiseApp() {
     if (!b.due_at) return { text: 'Needs you', urgent: true };
     const ms = new Date(b.due_at) - Date.now();
     if (ms <= 0) return { text: 'Needs you', urgent: true };
-    const h = Math.floor(ms / 3600e3), m = Math.round((ms % 3600e3) / 60e3);
-    return { text: h >= 24 ? `in ${Math.floor(h / 24)}d ${h % 24}h` : h ? `in ${h}h ${m}m` : `in ${m}m`, urgent: false };
+    // Round total minutes first so 59.6m carries into the hour
+    // (7h 59.6m -> "in 8h", never "in 7h 60m").
+    const totalMin = Math.round(ms / 60e3);
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    return { text: h >= 24 ? `in ${Math.floor(h / 24)}d ${h % 24}h` : h ? (m ? `in ${h}h ${m}m` : `in ${h}h`) : `in ${m}m`, urgent: false };
   }
   function dayN(b) {
     const start = new Date((b.created_at || '').replace(' ', 'T') + 'Z');
