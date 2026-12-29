@@ -284,3 +284,43 @@ and free.
    (`docker compose up` behind Caddy/Nginx with HTTPS), point your domain.
 4. **Photos** per version/attempt, **serving scaler**, **shopping list**,
    **Alexa skill** on top of the API.
+
+## Backup and restore (database + photos together)
+
+Recipes live in `data/recipes.db`; uploaded photos live in
+`data/uploads/` next to it. Back up **both together** or photo links
+break. `scripts/backup.sh` makes one dated archive with both:
+
+On the Pi (data is in the Docker volume, so run inside the container,
+then copy the archive out to the host):
+
+```sh
+docker compose exec recipe sh scripts/backup.sh
+docker compose cp recipe:/app/data/backups ./recipe-backups
+```
+
+Running directly with npm: `sh scripts/backup.sh`
+(archive lands in `data/backups/`).
+
+Restore: stop the site, extract the archive into the data directory,
+start again. In Docker that is:
+
+```sh
+docker compose down
+docker run --rm -v guskitchenai_recipe-data:/app/data -v "$PWD/recipe-backups:/backup" \
+  alpine sh -c 'cd /app/data && tar -xzf /backup/recipe-backup-YYYYMMDD-HHMMSS.tar.gz'
+docker compose up -d
+```
+
+(Check the exact volume name with `docker volume ls` — it is prefixed
+with the Compose project name.)
+
+### Optional later: real folders instead of a Docker volume
+
+Not done automatically, because switching `compose.yml` from the
+`recipe-data` volume to a bind mount (`./sites/recipe/data:/app/data`)
+without moving the data first would make the site start empty on the
+Pi. Safe order if you ever want it: back up (above), `docker compose
+down`, extract the backup into `sites/recipe/data/`, change the volume
+line in `compose.yml` to the bind mount, `docker compose up --build`,
+and verify recipes + photos before deleting the old volume.
