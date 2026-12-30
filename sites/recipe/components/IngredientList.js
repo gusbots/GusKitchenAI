@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { UNITS, UNIT_LABELS, convert, formatAmount, densityFor } from '../lib/units.js';
+import { unitLabel, unitsForIngredient, convert, formatAmount, densityFor } from '../lib/units.js';
 import { normalizeIngredient, itemKey, formatSingle } from '../lib/shopping.js';
 
 function CartBadge() {
@@ -39,7 +39,7 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
   function display(ing, idx) {
     const unit = chosen[idx] || ing.unit;
     const value = convert(ing.amount, ing.unit, unit, ing.name);
-    return { unit, text: value == null ? '—' : formatAmount(value, unit) };
+    return { unit, value, text: value == null ? '—' : formatAmount(value, unit) };
   }
 
   function keyFor(ing) {
@@ -75,7 +75,8 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
       <ul className="ingredients">
         {ingredients.map((ing, idx) => {
           const d = display(ing, idx);
-          const convertible = ing.unit !== 'piece';
+          const unitOptions = unitsForIngredient(ing);
+          const convertible = unitOptions.some((u) => u !== ing.unit && convert(ing.amount, ing.unit, u, ing.name) != null);
           return (
             <li key={idx}>
               <button
@@ -84,7 +85,7 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
                 title={convertible ? 'Tap to change unit' : undefined}
                 onClick={() => convertible && setOpen(open === idx ? null : idx)}
               >
-                {d.text}{' '}{UNIT_LABELS[d.unit] || d.unit}
+                {d.text}{' '}{unitLabel(d.unit, d.value)}
               </button>{' '}
               <button type="button" className="ingredient-name"
                 title="Add to shopping list"
@@ -96,7 +97,7 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
               {ing.note ? <span className="muted">, {ing.note}</span> : null}
               {open === idx && (
                 <span className="unit-picker" role="group" aria-label={`Unit for ${ing.name}`}>
-                  {UNITS.map((u) => {
+                  {unitOptions.map((u) => {
                     const possible = convert(ing.amount, ing.unit, u, ing.name) != null;
                     return (
                       <button
@@ -104,11 +105,11 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
                         className={d.unit === u ? 'unit active' : 'unit'}
                         onClick={() => { setChosen({ ...chosen, [idx]: u }); setOpen(null); }}
                       >
-                        {UNIT_LABELS[u]}
+                        {unitLabel(u, convert(ing.amount, ing.unit, u, ing.name))}
                       </button>
                     );
                   })}
-                  {!densityFor(ing.name) && <span className="muted"> weight needs a known density</span>}
+                  {!densityFor(ing.name) && unitOptions.includes('cup') && <span className="muted"> weight needs a known density</span>}
                 </span>
               )}
             </li>
@@ -117,7 +118,7 @@ export default function IngredientList({ ingredients, recipeId, recipeName }) {
       </ul>
       <button type="button" className="link-button" onClick={() => {
         const next = {};
-        ingredients.forEach((ing, idx) => { if (ing.unit !== 'piece') next[idx] = 'g'; });
+        ingredients.forEach((ing, idx) => { if (convert(ing.amount, ing.unit, 'g', ing.name) != null) next[idx] = 'g'; });
         setChosen(next);
       }}>Convert all to grams</button>{' '}
       <button type="button" className="link-button" onClick={() => setChosen({})}>Reset units</button>{' '}

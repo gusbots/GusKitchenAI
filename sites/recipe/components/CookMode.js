@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { UNIT_LABELS, formatAmount } from '../lib/units.js';
+import { unitLabel, formatAmount } from '../lib/units.js';
 import { parseTimers, formatCountdown } from '../lib/timers.js';
 import { TIMED_CATEGORIES } from '../lib/categories.js';
 
@@ -122,7 +122,7 @@ export default function CookMode({ node, category = '' }) {
               const active = !done && matchesStep(ing, step);
               return (
                 <li key={i} className={active ? 'cook-ing-active' : 'cook-ing'}>
-                  <span className="amount">{formatAmount(ing.amount, ing.unit)} {UNIT_LABELS[ing.unit] || ing.unit}</span>{' '}
+                  <span className="amount">{formatAmount(ing.amount, ing.unit)} {unitLabel(ing.unit, ing.amount)}</span>{' '}
                   {ing.name}{ing.note ? <span className="muted">, {ing.note}</span> : null}
                 </li>
               );

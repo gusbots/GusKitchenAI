@@ -2,21 +2,10 @@
 import { useState } from 'react';
 import { DIETARY_LABELS } from '../lib/seed-data.js';
 import { CATEGORIES } from '../lib/categories.js';
+import { textToIngredients } from '../lib/ingredient-parse.js';
 
 function ingredientsToText(ingredients) {
   return (ingredients || []).map((i) => `${i.amount} ${i.unit} ${i.name}${i.note ? `, ${i.note}` : ''}`).join('\n');
-}
-function textToIngredients(text) {
-  return text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-    const m = line.match(/^([\d./]+)\s+(\S+)\s+(.+)$/);
-    if (!m) return { amount: 1, unit: 'piece', name: line };
-    const [namePart, ...noteParts] = m[3].split(',');
-    return {
-      amount: m[1].includes('/') ? m[1].split('/').reduce((a, b) => a / b) : parseFloat(m[1]),
-      unit: m[2], name: namePart.trim(),
-      ...(noteParts.length ? { note: noteParts.join(',').trim() } : {}),
-    };
-  });
 }
 function stepsToText(steps) { return (steps || []).map((s) => s.text).join('\n'); }
 function textToSteps(text, ingredients) {
@@ -145,7 +134,7 @@ export default function RecipeForm({ mode, parent, node }) {
       </div>
 
       <div className="field">
-        <label htmlFor="ingredients">Ingredients (one per line: amount unit name)</label>
+        <label htmlFor="ingredients">Ingredients (one per line: amount unit name — e.g. 900 g eggplant, 2 cloves garlic, 2 onions)</label>
         <textarea id="ingredients" name="ingredients" rows={9} required
           defaultValue={base ? ingredientsToText(base.ingredients) : '2 cup all-purpose flour\n1.75 cup milk\n2 piece egg\n0.5 cup butter, melted'} />
       </div>

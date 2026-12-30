@@ -57,6 +57,11 @@ export function normalizeIngredient(rawName, unit) {
     countUnit = 'clove';
   }
   if (unit === 'clove' || unit === 'cloves') countUnit = 'clove';
+  // Old misparse: unit "garlic", name "cloves" means garlic cloves.
+  if ((unit || '').toLowerCase() === 'garlic' && /^cloves?$/.test(name)) {
+    name = 'garlic';
+    countUnit = 'clove';
+  }
   return { name, countUnit };
 }
 
@@ -71,6 +76,10 @@ const TO_BASE = {
   ml: ['volume', 1], l: ['volume', 1000], tbsp: ['volume', 15], tsp: ['volume', 5],
   cup: ['volume', 240], floz: ['volume', 29.5735],
   piece: ['count', 1], clove: ['count', 1], cloves: ['count', 1], '': ['count', 1],
+  garlic: ['count', 1], // old misparsed unit for garlic cloves
+  slice: ['count', 1], can: ['count', 1], bunch: ['count', 1], head: ['count', 1],
+  stalk: ['count', 1], sprig: ['count', 1], package: ['count', 1], pinch: ['count', 1],
+  stick: ['count', 1], scoop: ['count', 1], drop: ['count', 1],
 };
 
 export function toBase(amount, unit) {
