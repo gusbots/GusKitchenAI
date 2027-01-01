@@ -154,7 +154,7 @@ button.secondary, .button.secondary { background: var(--surface); color: var(--a
 .cook-head h2 { margin: 6px 0; flex: 1; }
 .cook-exit { font-size: 18px; padding: 12px 20px; }
 .cook-layout { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 22px; align-items: start; margin-top: 14px; }
-.cook-all-ingredients { margin: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.cook-all-ingredients { margin: 0; position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
 .cook-ingredient-list li { padding: 8px 10px; border-radius: 10px; }
 .cook-ing { opacity: .62; }
 .cook-ing-active { background: var(--accent-soft); outline: 2px solid var(--gold); opacity: 1; font-weight: 600; }
@@ -259,11 +259,15 @@ button, .button, a, select { touch-action: manipulation; }
 [data-layout='cookbook'] .tree ul { padding-left: 40px; border-left: 3px solid var(--border); }
 
 /* Tree panel: floating button + right slide-in colorful tree */
+:root { --tree-fab-height: 72px; }
 .tree-fab {
   font-size: 20px; font-weight: 700; padding: 18px 30px; border-radius: 999px;
-  min-height: 64px; cursor: pointer;
+  height: var(--tree-fab-height); min-height: var(--tree-fab-height); cursor: pointer;
   box-shadow: 0 6px 20px rgba(0,0,0,.25);
 }
+/* Reserves the Tree button's space on pages without it, so cooking
+   icons never move (2027-01-01 feedback). */
+.tree-fab-spacer { height: var(--tree-fab-height); min-height: var(--tree-fab-height); width: 1px; }
 .tree-fab svg { pointer-events: none; }
 .tree-panel-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.35); }
 .tree-panel {
@@ -487,7 +491,7 @@ footer.muted { font-size: 15px; }
   display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px;
 }
 .cook-dock-icon {
-  position: relative; display: block; width: 64px; height: 64px;
+  position: relative; display: block; width: 78px; height: 78px;
   border-radius: 50%; overflow: visible; text-decoration: none;
   border: 3px solid var(--gold, #c9a227); background: var(--surface);
   box-shadow: 0 6px 20px rgba(0,0,0,.25);
@@ -498,7 +502,7 @@ footer.muted { font-size: 15px; }
 .cook-dock-initial {
   display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; border-radius: 50%;
-  font-size: 28px; font-weight: 700; color: var(--accent);
+  font-size: 34px; font-weight: 700; color: var(--accent);
   background: var(--accent-soft);
 }
 .cook-dock-badge {
@@ -515,6 +519,57 @@ footer.muted { font-size: 15px; }
 .shopping-pending-checked { opacity: .65; }
 .shopping-pending-checked .shopping-item-name { text-decoration: line-through; }
 @media (max-width: 640px) {
-  .cook-dock-icon { width: 56px; height: 56px; }
+  .cook-dock-icon { width: 68px; height: 68px; }
   .corner-stack { right: 12px; bottom: 16px; }
+}
+
+/* ---- Short viewport / kitchen monitor (item 5, 2027-01-01) ----
+   Gustavo: buttons sit super low on the kitchen monitor, side
+   scrollbar, hard to see; office monitor fine. The kitchen monitor
+   is a shorter viewport, so banner + big paddings + 240px photo
+   pushed the main buttons below the fold. Compact by HEIGHT (not
+   width) so phone and tall-monitor layouts are untouched. */
+@media (max-height: 820px) {
+  .banner-inner { padding: 6px 16px; }
+  .banner-logo { width: 42px; height: 42px; }
+  .banner-text strong { font-size: 23px; }
+  .banner-text span { font-size: 12px; }
+  .banner-icon { min-width: 46px; font-size: 11.5px; padding: 2px; }
+  .banner-icon svg { width: 42px; height: 42px; }
+  [data-layout] main, main { padding: 12px 20px 20px; }
+  [data-layout='kitchen'] main { font-size: 16.5px; }
+  [data-layout='kitchen'] .card { padding: 14px 18px; }
+  [data-layout='kitchen'] button, [data-layout='kitchen'] .button { padding: 10px 18px; font-size: 16.5px; }
+  .card { margin: 8px 0; }
+  .toolbar { margin: 8px 0; }
+  .home-head h1, .shopping h1 { font-size: 30px; margin: 2px 0 6px; }
+  .recent-photo { height: 78px; }
+  .recent-grid { margin: 8px 0 14px; }
+  .recipe-head h2 { font-size: 32px; }
+  .recipe-photo { max-height: 150px; height: 150px; }
+  .cook { padding: 8px 4px; }
+  .cook-head h2 { margin: 2px 0; }
+  .cook-layout { margin-top: 8px; gap: 16px; }
+  .cook-step { font-size: clamp(22px, 3.4vw, 30px); margin: 12px 0; }
+  .cook-nav { margin-top: 14px; }
+  .cook-nav button, .cook-nav .button { font-size: 18px; padding: 11px 24px; }
+  .cook-timer-clock { font-size: 28px; }
+  .cook-all-ingredients { top: 8px; max-height: calc(100dvh - 16px); }
+  footer { margin-top: 18px !important; }
+}
+@media (max-height: 640px) {
+  .banner-text span { display: none; }
+  .banner-logo { width: 36px; height: 36px; }
+  .banner-icon svg { width: 36px; height: 36px; }
+  .banner-icon { min-width: 42px; font-size: 10.5px; }
+  [data-layout] main, main { padding: 8px 16px 16px; }
+  .recipe-photo { max-height: 110px; height: 110px; }
+  .recipe-head h2 { font-size: 27px; }
+  .home-head h1, .shopping h1 { font-size: 26px; }
+  .recent-photo { height: 60px; }
+  .cook-step { margin: 8px 0; }
+  .cook-nav { margin-top: 10px; }
+  :root { --tree-fab-height: 62px; }
+  .tree-fab { font-size: 18px; padding: 12px 24px; }
+  .corner-stack { bottom: 14px; gap: 9px; }
 }

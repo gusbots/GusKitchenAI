@@ -48,11 +48,14 @@ export default function TreePanel() {
   }, [open, nodes]);
 
   // No recipe selected -> no Tree button, but cooking icons still show
-  // in the same corner stack.
+  // in the same corner stack. The spacer reserves the Tree button's
+  // exact space so the icons stay in the SAME position on every page
+  // instead of dropping down when Tree is not visible (2027-01-01).
   if (!currentId) {
     return (
       <div className="corner-stack">
         <CookDock />
+        <div className="tree-fab-spacer" aria-hidden="true" />
       </div>
     );
   }
