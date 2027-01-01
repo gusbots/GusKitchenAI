@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 
 // One shopping list, grouped in market (Walmart Supercenter) aisle
@@ -12,6 +12,41 @@ export default function ShoppingApp() {
   const [amountDraft, setAmountDraft] = useState('');
   const [qr, setQr] = useState(null);
   const [notice, setNotice] = useState('');
+  // Items checked off but still sitting in place for ~2s (checkmark +
+  // strikethrough) before moving to "In the cart". Tap again during
+  // the delay to undo a mistaken check.
+  const [pendingChecked, setPendingChecked] = useState(() => new Set());
+  const pendingTimers = useRef(new Map());
+
+  useEffect(() => () => {
+    for (const id of pendingTimers.current.values()) clearTimeout(id);
+  }, []);
+
+  function toggleItem(item, checked) {
+    if (!checked) {
+      // Undo during the delay (or uncheck from In the cart).
+      const timer = pendingTimers.current.get(item.id);
+      if (timer) {
+        clearTimeout(timer);
+        pendingTimers.current.delete(item.id);
+        setPendingChecked((prev) => {
+          const next = new Set(prev); next.delete(item.id); return next;
+        });
+        return;
+      }
+      call('PATCH', { action: 'toggle', id: item.id, checked: false });
+      return;
+    }
+    setPendingChecked((prev) => new Set(prev).add(item.id));
+    const timer = setTimeout(() => {
+      pendingTimers.current.delete(item.id);
+      setPendingChecked((prev) => {
+        const next = new Set(prev); next.delete(item.id); return next;
+      });
+      call('PATCH', { action: 'toggle', id: item.id, checked: true });
+    }, 2000);
+    pendingTimers.current.set(item.id, timer);
+  }
 
   async function load() {
     const res = await fetch('/api/shopping');
@@ -116,20 +151,23 @@ export default function ShoppingApp() {
             </span>
           </div>
           <ul className="shopping-items">
-            {list.map((item) => (
-              <li key={item.id}>
+            {list.map((item) => {
+              const pending = pendingChecked.has(item.id);
+              return (
+              <li key={item.id} className={pending ? 'shopping-pending-checked' : undefined}>
                 <label className="shopping-check">
-                  <input type="checkbox" checked={item.checked}
-                    onChange={(e) => call('PATCH', { action: 'toggle', id: item.id, checked: e.target.checked })} />
+                  <input type="checkbox" checked={pending}
+                    onChange={(e) => toggleItem(item, e.target.checked)} />
                 </label>
                 <button type="button" className="shopping-item-name" onClick={() => openDetail(item)}>
-                  {item.name}
+                  {pending ? <s>{item.name}</s> : item.name}
                   {item.amount && <span className="muted"> ({item.amount} needed)</span>}
                   {item.edited && <span className="badge">amount edited</span>}
                   {item.sources.length > 0 && <span className="badge">recipe</span>}
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -146,7 +184,7 @@ export default function ShoppingApp() {
               <li key={item.id}>
                 <label className="shopping-check">
                   <input type="checkbox" checked
-                    onChange={(e) => call('PATCH', { action: 'toggle', id: item.id, checked: e.target.checked })} />
+                    onChange={(e) => toggleItem(item, e.target.checked)} />
                 </label>
                 <button type="button" className="shopping-item-name" onClick={() => openDetail(item)}>
                   <s>{item.name}</s>

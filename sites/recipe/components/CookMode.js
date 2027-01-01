@@ -3,6 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { unitLabel, formatAmount } from '../lib/units.js';
 import { parseTimers, formatCountdown } from '../lib/timers.js';
 import { TIMED_CATEGORIES } from '../lib/categories.js';
+import {
+  getCookSession, upsertCookSession, removeCookSession, beepAndVibrate,
+} from '../lib/cook-sessions.js';
 
 // Words that don't identify an ingredient on their own.
 const STOP = new Set(['fresh', 'all', 'purpose', 'the', 'and', 'with', 'for', 'ground', 'large', 'small']);
@@ -25,22 +28,6 @@ function matchesStep(ing, step) {
   });
 }
 
-function beep() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.35, 0.7].forEach((delay) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = 880;
-      gain.gain.value = 0.15;
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + 0.25);
-    });
-  } catch {}
-  try { navigator.vibrate?.([200, 100, 200]); } catch {}
-}
-
 // Cook mode: ALL ingredients always visible (left on a wide/kitchen
 // screen, top on a phone), the current step's ingredients highlighted,
 // step text big on the right/bottom, one-tap timers for durations in
@@ -54,6 +41,48 @@ export default function CookMode({ node, category = '' }) {
   const [timers, setTimers] = useState([]);
   const [now, setNow] = useState(Date.now());
   const beeped = useRef(new Set());
+  const [ready, setReady] = useState(false);
+
+  // Start (or resume) this recipe's cooking session: restore the exact
+  // step and any timers, which keep running from their wall-clock end
+  // times while you are on other pages. The session icon appears in
+  // the corner stack above the Tree button and stays until
+  // "Close this recipe" — finishing does not remove it.
+  useEffect(() => {
+    const saved = getCookSession(node.id);
+    if (saved) {
+      if (typeof saved.step === 'number') {
+        setIndex(Math.max(0, Math.min(saved.step, steps.length)));
+      }
+      const restored = (saved.timers || []).map((t) => ({ ...t }));
+      for (const t of restored) if (t.alerted) beeped.current.add(t.id);
+      setTimers(restored);
+    }
+    setReady(true);
+    upsertCookSession({
+      id: node.id, name: node.name, photo: node.photo || null,
+      step: saved?.step ?? 0, timers: saved?.timers || [],
+      timerAlert: false, startedAt: saved?.startedAt ?? Date.now(),
+    });
+    setNow(Date.now());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [node.id]);
+
+  // Persist step + timers on every change.
+  useEffect(() => {
+    if (!ready) return;
+    upsertCookSession({
+      id: node.id, name: node.name, photo: node.photo || null,
+      step: index,
+      timers: timers.map((t) => ({ ...t, alerted: beeped.current.has(t.id) })),
+      timerAlert: false,
+    });
+  }, [ready, node.id, node.name, node.photo, index, timers]);
+
+  function closeRecipe() {
+    removeCookSession(node.id);
+    window.location.href = `/recipe/${node.id}`;
+  }
 
   useEffect(() => {
     let lock;
@@ -71,7 +100,7 @@ export default function CookMode({ node, category = '' }) {
     for (const t of timers) {
       if (!t.paused && t.endsAt <= now && !beeped.current.has(t.id)) {
         beeped.current.add(t.id);
-        beep();
+        beepAndVibrate();
       }
     }
   }, [timers, now]);
@@ -173,13 +202,18 @@ export default function CookMode({ node, category = '' }) {
             <button type="button" className="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>Back</button>
             {!done && <button type="button" onClick={() => setIndex(index + 1)}>{index === steps.length - 1 ? 'Finish' : 'Next'}</button>}
             <a className="button secondary" href={`/recipe/${node.id}`}>Back to recipe</a>
+            <button type="button" className="secondary" onClick={closeRecipe}>Close this recipe</button>
           </div>
 
           {done && (
-            <p style={{ marginTop: 24 }}>
-              Changed something while cooking?{' '}
-              <a href={`/branch/${node.id}`}>Save it as a branch</a> and rate it better, same, or worse.
-            </p>
+            <div className="cook-finish">
+              <p>Changed something while cooking? Save it while you remember:</p>
+              <div className="cook-nav">
+                <a className="button" href={`/branch/${node.id}`}>Start a branch</a>
+                <button type="button" className="secondary" onClick={closeRecipe}>Close this recipe</button>
+              </div>
+              <p className="muted">Finishing keeps this recipe in the corner stack — only “Close this recipe” removes it.</p>
+            </div>
           )}
         </section>
       </div>

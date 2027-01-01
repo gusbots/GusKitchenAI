@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import CookDock from './CookDock.js';
 
 const DEPTH_COLORS = ['#2e7d32', '#e8a33d', '#4a90d9', '#b3548f', '#7a6fd0'];
 const VERDICT_ICON = { better: '▲ better', same: '= same', worse: '▼ worse' };
@@ -46,15 +47,24 @@ export default function TreePanel() {
       .catch(() => setNodes([]));
   }, [open, nodes]);
 
-  // No recipe selected -> no Tree button at all.
-  if (!currentId) return null;
+  // No recipe selected -> no Tree button, but cooking icons still show
+  // in the same corner stack.
+  if (!currentId) {
+    return (
+      <div className="corner-stack">
+        <CookDock />
+      </div>
+    );
+  }
 
   const current = nodes ? nodes.find((n) => n.id === currentId) : null;
   const treeNodes = current ? nodes.filter((n) => n.recipe_id === current.recipe_id) : [];
 
   return (
     <>
-      <button type="button" className="tree-fab" onClick={() => setOpen(true)} aria-label="Open recipe tree">
+      <div className="corner-stack">
+        <CookDock />
+        <button type="button" className="tree-fab" onClick={() => setOpen(true)} aria-label="Open recipe tree">
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 21v-6M12 15c0-2-1.5-3-3.5-4M12 13c0-2 1.5-3 3.5-4" fill="none" stroke="#7a4a21" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="12" cy="6.5" r="4.2" fill="#43a047" />
@@ -63,7 +73,8 @@ export default function TreePanel() {
           <circle cx="10" cy="5" r="1" fill="#a5d6a7" />
           <circle cx="15" cy="8" r="1" fill="#a5d6a7" />
         </svg>{' '}Tree
-      </button>
+        </button>
+      </div>
       {open && (
         <div className="tree-panel-backdrop" onClick={() => setOpen(false)}>
           <aside className="tree-panel" onClick={(e) => e.stopPropagation()} aria-label="Recipe family tree">

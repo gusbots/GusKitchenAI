@@ -260,7 +260,6 @@ button, .button, a, select { touch-action: manipulation; }
 
 /* Tree panel: floating button + right slide-in colorful tree */
 .tree-fab {
-  position: fixed; right: 18px; bottom: 22px; z-index: 60;
   font-size: 20px; font-weight: 700; padding: 18px 30px; border-radius: 999px;
   min-height: 64px; cursor: pointer;
   box-shadow: 0 6px 20px rgba(0,0,0,.25);
@@ -475,4 +474,47 @@ footer.muted { font-size: 15px; }
 @media (min-width: 1100px) {
   .shopping-aisle { padding: 14px 22px; }
   .shopping-items li { font-size: 1.12em; padding: 9px 2px; }
+}
+
+/* Corner stack: cooking-session icons above the Tree button.
+   First started recipe sits lowest, right above Tree; later ones
+   stack upward (column-reverse). */
+.corner-stack {
+  position: fixed; right: 18px; bottom: 22px; z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+}
+.cook-dock {
+  display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px;
+}
+.cook-dock-icon {
+  position: relative; display: block; width: 64px; height: 64px;
+  border-radius: 50%; overflow: visible; text-decoration: none;
+  border: 3px solid var(--gold, #c9a227); background: var(--surface);
+  box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+.cook-dock-icon img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+}
+.cook-dock-initial {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: 50%;
+  font-size: 28px; font-weight: 700; color: var(--accent);
+  background: var(--accent-soft);
+}
+.cook-dock-badge {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px;
+  border-radius: 50%; background: #c62828; color: #fff; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.cook-dock-icon.timer-alert { animation: cook-dock-blink .7s ease-in-out infinite alternate; }
+@keyframes cook-dock-blink {
+  from { box-shadow: 0 0 0 0 rgba(198,40,40,.0), 0 6px 20px rgba(0,0,0,.25); transform: scale(1); }
+  to { box-shadow: 0 0 0 10px rgba(198,40,40,.55), 0 6px 20px rgba(0,0,0,.25); transform: scale(1.08); }
+}
+.cook-finish { margin-top: 24px; text-align: center; }
+.shopping-pending-checked { opacity: .65; }
+.shopping-pending-checked .shopping-item-name { text-decoration: line-through; }
+@media (max-width: 640px) {
+  .cook-dock-icon { width: 56px; height: 56px; }
+  .corner-stack { right: 12px; bottom: 16px; }
 }
